@@ -15,7 +15,8 @@
     "validate": "tsx scripts/validate.ts && tsx scripts/calibrate-menu.ts",
     "test": "vitest run",
     "e2e": "playwright test",
-    "check": "npm run validate && npm run lint && npm run test && npm run build"
+    "probe": "node scripts/probe-pages.mjs",
+    "check": "npm run validate && npm run lint && npm run test && npm run build && npm run probe"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.6",

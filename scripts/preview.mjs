@@ -42,6 +42,16 @@ const app = createServer(async (req, res) => {
     res.end('Not found')
   }
 })
-app.listen(port, '127.0.0.1', () =>
-  console.log('FORMA production preview at http://127.0.0.1:' + port + base),
-)
+export function preview(requestedPort = 0) {
+  return new Promise((done, reject) => {
+    app.once('error', reject)
+    app.listen(requestedPort, '127.0.0.1', () => {
+      const url = 'http://127.0.0.1:' + app.address().port + base
+      done({ url, close: () => app.close() })
+    })
+  })
+}
+if (resolve(process.argv[1]) === import.meta.filename) {
+  const { url } = await preview(port)
+  console.log('FORMA production preview at ' + url)
+}
