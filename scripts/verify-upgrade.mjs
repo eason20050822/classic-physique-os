@@ -6,6 +6,7 @@ import { basename } from 'node:path'
 import { once } from 'node:events'
 import { chromium, expect } from '@playwright/test'
 import { serveStatic } from './preview.mjs'
+import { verifyActivation } from './verify-activation.mjs'
 
 let revision = 'initial'
 const server = createServer((req, res) => {
@@ -26,6 +27,7 @@ const server = createServer((req, res) => {
 })
 const browser = await chromium.launch()
 try {
+  await verifyActivation(browser)
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const root = 'http://127.0.0.1:' + server.address().port

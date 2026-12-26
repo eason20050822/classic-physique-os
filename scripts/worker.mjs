@@ -20,6 +20,10 @@ const fetchFiles=(cache,paths)=>cache.addAll(paths.map(path=>new Request(new URL
 })))
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>fetchFiles(c,files))))
 self.addEventListener('message',e=>{
+  if(e.data==='forma:claim'&&e.source?.url?.startsWith(self.registration.scope)){
+    e.waitUntil(self.clients.claim())
+    return
+  }
   if(!e.ports[0]||!['forma:status','forma:repair'].includes(e.data))return
   e.waitUntil((async()=>{
     const cache=await caches.open(CACHE)

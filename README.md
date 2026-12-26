@@ -70,4 +70,4 @@ npm run e2e
 npm run verify:upgrade
 ```
 
-`check` 依次执行数据校验、餐单校准、ESLint、单元测试、TypeScript、生产构建和子目录资源探测。`e2e` 在生产包上执行浏览器交互测试。`verify:upgrade` 在本机用两个标签模拟版本更新，检查未提交输入、缓存隔离与断网重开。另见[部署与公网复验](DEPLOY_NOW.md)、[验收记录](docs/CHECKPOINTS.md)与[数据模型](src/types)。
+`check` 依次执行数据校验、餐单校准、ESLint、单元测试、TypeScript、生产构建和子目录资源探测。`e2e` 在生产包上执行浏览器交互测试。`verify:upgrade` 验证首次安装与页面刷新重叠时仍能离线打开，并用两个标签模拟版本更新，检查未提交输入、缓存隔离与断网重开。另见[部署与公网复验](DEPLOY_NOW.md)、[验收记录](docs/CHECKPOINTS.md)与[数据模型](src/types)。

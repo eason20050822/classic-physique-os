@@ -52,7 +52,7 @@ export function preview(requestedPort = 0) {
     })
   })
 }
-if (resolve(process.argv[1]) === import.meta.filename) {
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {
   const { url } = await preview(port)
   console.log('FORMA production preview at ' + url)
 }

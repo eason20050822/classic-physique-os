@@ -17,7 +17,7 @@ gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 
 ## 验收
 
-- 在 Node.js 24 下执行 `npm ci`、`npx playwright install --only-shell chromium`、`npm run check`、`npm run e2e`。本地测试使用独立端口和严格的仓库子路径，不存在的文件返回 404。
+- 在 Node.js 24 下执行 `npm ci`、`npx playwright install --only-shell chromium`、`npm run check`、`npm run e2e`、`npm run verify:upgrade`。本地测试使用独立端口和严格的仓库子路径，不存在的文件返回 404。
 - 工作流的 Publish 步骤成功后，执行 `npm run probe -- https://eason20050822.github.io/classic-physique-os/`，检查 HTTPS、资源类型、清单、图标、作用域和整批文件的内容哈希。首次发布可能需要等待边缘缓存刷新。
 - 打开[动作深链](https://eason20050822.github.io/classic-physique-os/#/exercises/lat-01)并刷新，在「个人设置 → 使用偏好」确认离线就绪。版本更新后关闭所有 FORMA 标签再重新打开。
 

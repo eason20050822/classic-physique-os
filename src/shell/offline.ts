@@ -57,6 +57,9 @@ function readStatus(repair = false) {
     reportId++
     publish('waiting', awaiting)
   } else if (reg.active?.state === 'activated') {
+    // Reload can begin before activation and finish after its clients.claim().
+    // Only the active release may reclaim that newly committed document.
+    if (!navigator.serviceWorker.controller) reg.active.postMessage('forma:claim')
     review(reg.active, repair)
   }
 }
