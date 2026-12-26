@@ -14,11 +14,12 @@
 - Wave 3 的 12 个独立模块和主控负责的设置、术语与依据完成，共 14 个路由。包括个人建档、计划编辑、离线记录、双图滑块、食材替换、关节替换、健康区间与文本周报。
 - 45 项单元测试通过，32 个交互场景在 Chromium、WebKit 和 Firefox 分别通过。PWA 生产包在仓库子路径下验证 73 项缓存资源与 3 个图标。可选云端和进阶问答以本地数据库及模拟接口验证，未连接真实项目。
 
-## 尚需完成
+- Wave 4 的 9 位独立审查员已交回报告与用例。主控修复后，干净安装、静态检查、277 项测试、生产构建与 73 项资源校验通过。三种浏览器引擎各 69 项端到端用例通过。另测首装刷新与离线升级。
 
-1. 执行 docs/AUDIT.md 中的第 4 波独立审查，修复回归并完成最终复测。
-2. 按 DEPLOY_NOW.md 执行 GitHub Pages 发布与 HTTPS 实测。发布脚本、工作流和远程地址已经就绪。
+## 未完成清单
 
-## 续接方式
+按 DEPLOY_NOW.md 执行第 5 波上线审查、GitHub Pages 发布与 HTTPS 实测。发布脚本、工作流和远程地址已经就绪。
 
-从 docs/CHECKPOINTS.md 最后一个通过的波次开始。先读 docs/CONTRACT.md 与 docs/OWNERS.md。用 git status 检查工作树，保留未提交的有效内容。最终验收顺序为 npm ci、npm run check、npm run e2e。
+## 剩余待续点
+
+从 docs/CHECKPOINTS.md 最后一个通过的波次开始。先读 docs/CONTRACT.md 与 docs/OWNERS.md。用 git status 检查工作树，保留未提交的有效内容。验收顺序为 npm ci、npm run check、npm run e2e。
