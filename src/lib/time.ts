@@ -39,6 +39,9 @@ export function lastWeight(profile: Profile, date: string) {
 }
 export const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
 export const round = (v: number, n = 1) => Math.round(v * 10 ** n) / 10 ** n
+// Remove binary residue from derived values before exact threshold comparisons.
+// Ten decimal places keep more than the resolution of the input measurements.
+export const normalized = (value: number) => round(value, 10)
 export function mean(values: (number | undefined)[]) {
   const arr = values.filter((n): n is number => n !== undefined && Number.isFinite(n))
   return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : undefined

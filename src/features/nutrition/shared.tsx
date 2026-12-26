@@ -31,7 +31,7 @@ export type OpenFood = (request: {
   swap?: boolean
 }) => void
 export function mealsPerDay(day: Day) {
-  return day.mealCount ?? ((day.menu ?? day.meals).some((item) => item.meal === 6) ? 6 : 5)
+  return day.mealCount ?? (day.menu?.some((m) => m.meal === 6) || day.meals.some((m) => m.meal === 6) ? 6 : 5)
 }
 export function nextMeal(day: Day) {
   const eaten = new Set(day.meals.map((m) => m.meal))

@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Cloud, CloudDownload, CloudUpload, KeyRound, LogOut, Mail, RefreshCw } from 'lucide-react'
 import { Button, Card, Field, Tag, Title } from '@/ui'
-import { getPrivate, openOnboarding, useApp, exportBackup } from '@/state'
+import { getPrivate, openOnboarding, useApp, type exportBackup } from '@/state'
 import { cloudConfig, disconnect, sendCode, syncNow, useCloud, verifyCode } from '@/state/cloud'
 import { pref } from '@/state/persistence'
 import s from './settings.module.css'
 
-export default function CloudPanel() {
+export default function CloudPanel({ saveBackup }: { saveBackup: typeof exportBackup }) {
   const state = useCloud()
   const { hasPrivate } = useApp()
   const [url, setURL] = useState(() => cloudConfig().url)
@@ -180,7 +180,7 @@ export default function CloudPanel() {
                 <CloudDownload />
                 下载云端档案
               </Button>
-              {local && <Button onClick={() => exportBackup(local, 'private')}>先导出备份</Button>}
+              {local && <Button onClick={() => saveBackup(local, 'private')}>先导出备份</Button>}
             </div>
           </>
         )}

@@ -10,12 +10,14 @@ const cache = new WeakMap<Library, Entry[]>()
 export const normalizeQuery = (s: string) =>
   s
     .normalize('NFKC')
+    .replace(/(\d)°/g, '$1度')
     .toLowerCase()
     .replace(/[\s\p{P}\p{S}]+/gu, '')
 function build(lib: Library) {
   const rows: Entry[] = []
   function add(type: ResultType, name: string, brief: string, route: Route, param: string, detail = '') {
     const alias = alternateNames[param] ?? ''
+    const terms = [type, name, brief, alias, detail].join(' ').normalize('NFKC').toLowerCase()
     rows.push({
       type,
       name,
@@ -26,12 +28,13 @@ function build(lib: Library) {
       alias: normalizeQuery(alias),
       haystack: [type, name, brief, alias, detail].map(normalizeQuery).join(' '),
       front: normalizeQuery(name + ' ' + brief),
-      terms:
-        [type, name, brief, alias, detail]
-          .join(' ')
-          .normalize('NFKC')
-          .toLowerCase()
-          .match(/[a-z0-9]+/g) ?? [],
+      // Keep both components and joined punctuation forms, e.g. T-Bar and 3.25%.
+      terms: [
+        ...new Set([
+          ...(terms.match(/[a-z0-9]+/g) ?? []),
+          ...(terms.match(/[a-z0-9]+(?:[-./‐‑–—][a-z0-9]+)+/g) ?? []).map(normalizeQuery),
+        ]),
+      ],
     })
   }
   const names: Record<string, string> = foodNames

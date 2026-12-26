@@ -1,18 +1,9 @@
 import { useRef, useState } from 'react'
 import { Database, Download, Upload, RotateCcw, Trash2, FileCheck2, HardDrive } from 'lucide-react'
 import type { Mode, Profile } from '@/types'
-import {
-  useApp,
-  parseBackup,
-  exportBackup,
-  replacePrivate,
-  clearPrivate,
-  getPrivate,
-  notify,
-  resetDemo,
-} from '@/state'
+import { useApp, parseBackup, replacePrivate, clearPrivate, getPrivate, notify, resetDemo } from '@/state'
 import { pref } from '@/state/persistence'
-import { cloudPayload } from '@/state/photos'
+import type { exportBackup } from '@/state/persistence'
 import { Button, Card, Modal, Tag, Title } from '@/ui'
 import s from './settings.module.css'
 
@@ -20,10 +11,17 @@ type ImportData = { profile: Profile; from: Mode | 'unknown'; filename: string }
 const count = (profile: Profile) =>
   profile.days.reduce((acc, day) => acc + Object.keys(day.checkIn?.photos ?? {}).length, 0)
 const caution = () => (pref('reconnect') === 'yes' ? '已连接云端，同步也可能覆盖其他设备上的个人档案。' : '')
-export default function Backups() {
+export default function Backups({
+  includePhotos,
+  togglePhotos,
+  saveBackup,
+}: {
+  includePhotos: boolean
+  togglePhotos: (include: boolean) => void
+  saveBackup: typeof exportBackup
+}) {
   const { profile, lib, mode, hasPrivate } = useApp()
   const file = useRef<HTMLInputElement>(null)
-  const [noPhotos, exclude] = useState(false)
   const [pending, stage] = useState<ImportData>()
   const [error, fail] = useState('')
   const [busy, lock] = useState(false)
@@ -108,15 +106,11 @@ export default function Backups() {
             个照片视角。备份包含记录和个人设置，不包含登录凭据。
           </p>
           <label className={s.checkbox}>
-            <input type="checkbox" checked={!noPhotos} onChange={(e) => exclude(!e.target.checked)} />
+            <input type="checkbox" checked={includePhotos} onChange={(e) => togglePhotos(e.target.checked)} />
             含形体照片或体验图编号
           </label>
           <div className="row">
-            <Button
-              variant="gold"
-              disabled={busy}
-              onClick={() => exportBackup(noPhotos ? cloudPayload(profile) : profile, mode)}
-            >
+            <Button variant="gold" disabled={busy} onClick={() => saveBackup(profile, mode)}>
               <Download />
               导出 JSON 备份
             </Button>
@@ -125,10 +119,7 @@ export default function Backups() {
               导入 JSON
             </Button>
             {mode === 'demo' && local && (
-              <Button
-                variant="outline"
-                onClick={() => exportBackup(noPhotos ? cloudPayload(local) : local, 'private')}
-              >
+              <Button variant="outline" onClick={() => saveBackup(local, 'private')}>
                 导出个人档案
               </Button>
             )}
@@ -209,9 +200,12 @@ export default function Backups() {
             <p>
               {hasPrivate ? '导入会替换本机个人档案和照片，无法合并。' : '导入后将创建个人档案。'}
               {caution()}
+              {local &&
+                !includePhotos &&
+                ' 当前备份选项不含照片。如需保留照片，请先取消导入并勾选含形体照片。'}
             </p>
             <div className="row">
-              {local && <Button onClick={() => exportBackup(local, 'private')}>先备份当前数据</Button>}
+              {local && <Button onClick={() => saveBackup(local, 'private')}>先备份当前数据</Button>}
               <Button variant="gold" disabled={busy} onClick={() => void commit()}>
                 确认导入个人档案
               </Button>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChefHat, Download, ShoppingBasket, Trash2 } from 'lucide-react'
 import { menus } from '@/data/menu'
 import { rawGrams } from '@/lib/diet'
-import { buildMenu, convertedWeight, macroKeys, mealTotal } from '@/lib/mealPlan'
+import { buildMenu, convertedWeight, macroKeys, mealTotal, menuDeviation } from '@/lib/mealPlan'
 import { fmt, round, signed } from '@/lib/time'
 import { editDay, notify, patchDay, useApp } from '@/state'
 import { foodGroups } from '@/types'
@@ -198,6 +198,7 @@ export function Planner({ changed }: { changed: () => void }) {
   const menu = day.menu ?? []
   const target = brain.target
   const planned = menu.length ? mealTotal(menu, lib) : undefined
+  const deviation = planned ? menuDeviation(planned, target) : 0
   const recorded = new Set(day.meals.map((m) => m.meal))
   const known = new Set(day.meals.map((m) => m.id))
   const pending = menu.filter((m) => !recorded.has(m.meal) && !known.has(m.id))
@@ -228,23 +229,31 @@ export function Planner({ changed }: { changed: () => void }) {
     } else change()
   }
   function generate(theme: (typeof menus)[number]) {
+    const plan = buildMenu(theme.id, count, target, lib)
+    const forecast = mealTotal(plan, lib)
+    const mismatch = menuDeviation(forecast, target)
     const create = () => {
-      const plan = buildMenu(theme.id, count, target, lib)
       if (!patchDay({ mealCount: count, menu: plan })) return false
       notify('已生成 ' + count + ' 餐计划，实吃不变')
       changed()
       return true
     }
-    if (menu.length) {
+    if (menu.length || mismatch > 0.03) {
       ask({
-        title: '替换全天计划？',
+        title: mismatch > 0.03 ? '这套餐单与目标有差距' : '替换全天计划？',
         body: (
           <>
             <p>
               {theme.name} · {count} 餐 · 按 {target.kcal} kcal 目标配餐。
             </p>
             <p>{theme.summary}</p>
-            <p>原计划和手动调整会被替换，实吃、汇总和饮水保留。</p>
+            {mismatch > 0.03 && (
+              <p className="gold">
+                按常用份量生成约 {Math.round(forecast.kcal)} kcal。热量与三大营养素中最大偏差为{' '}
+                {fmt(mismatch * 100)}%。请先核对目标，也可更换搭配。确认后用作可编辑的草稿。
+              </p>
+            )}
+            {menu.length > 0 && <p>原计划和手动调整会被替换，实吃、汇总和饮水保留。</p>}
           </>
         ),
         accept: '确认生成',
@@ -304,6 +313,12 @@ export function Planner({ changed }: { changed: () => void }) {
               备餐清单
             </Button>
           </div>
+          {deviation > 0.03 && (
+            <p className="gold" role="status">
+              计划与当前目标的最大偏差为 {fmt(deviation * 100)}
+              %。先核对目标，再按下表差额调整食材或换一套搭配。别为追数字一次吃下过大份量。
+            </p>
+          )}
           <table className={s.planTable} aria-label="全天计划与目标差值">
             <thead>
               <tr>
@@ -338,7 +353,10 @@ export function Planner({ changed }: { changed: () => void }) {
       )}
       <MealChart />
       <Basis topic="食材、生熟换算与能量核对" label="配餐与换算依据">
-        <p>按当天蛋白质、碳水和脂肪目标调整各食材的克数，取整后会有偏差。纤维和钠钾单独核对。</p>
+        <p>
+          按当天蛋白质、碳水和脂肪目标调整各食材的克数，为保留食谱的常用份量，对单项用量设限，再按整克微调。若热量或三大营养素中任何一项偏离目标超过
+          3%，会提示复核。纤维和钠钾单独核对。
+        </p>
       </Basis>
       {planned && (
         <Button

@@ -111,6 +111,12 @@ export const evidence: Evidence[] = [
       '自由重量的重力方向固定朝下，绳索沿最后一段钢索牵引。外力乘其到关节转轴的垂直距离决定外力矩。凸轮、回转臂、导轨、配重、身体与器械接触位置都会改变曲线。卡片给出典型设定下的定性估计，不等同于肌肉实际张力或长期增肌效果。器械图仅作受力原理示意。',
     links: [
       [
+        'OpenStax · 力矩与平衡',
+        'https://openstax.org/books/college-physics/pages/9-2-the-second-condition-for-equilibrium',
+      ],
+      ['OpenStax · 斜面与摩擦', 'https://openstax.org/books/physics/pages/5-key-equations'],
+      ['OpenStax · 简单机械与滑轮', 'https://openstax.org/books/college-physics/pages/9-5-simple-machines'],
+      [
         'OpenStax · 关节杠杆与力矩',
         'https://openstax.org/books/college-physics-2e/pages/9-6-forces-and-torques-in-muscles-and-joints',
       ],
@@ -165,6 +171,7 @@ export const evidence: Evidence[] = [
     method:
       '从 100 分出发，睡眠不足 7.5 小时每少 1 小时约扣 9 分。睡眠质量低于 4 分、压力或酸痛超过 2 分每档扣 4 分，疲劳每档扣 6 分，最高关节不适每级扣 5 分。叠加力量、体重、容量和饮食偏差。缺失项目降低置信度。缺记录、信息有限、减载和暂停对应封顶 65、80、59、25。所有分值仅用于本地分流，未经临床验证，不能判断伤病或过度训练综合征。',
     links: [
+      ['NHS · 关节疼痛与就医提示', 'https://www.nhs.uk/symptoms/joint-pain/'],
       ['CDC · 睡眠时长', 'https://www.cdc.gov/sleep/about/'],
       ['IOC · 能量不足与恢复', 'https://bjsm.bmj.com/content/57/17/1073'],
     ],
@@ -186,7 +193,7 @@ export const evidence: Evidence[] = [
     summary:
       '极高血压同时出现胸痛、气促、单侧无力或说话困难时立即呼叫当地急救。意识不清或不能吞咽时不要喂食。',
     method:
-      '收缩压 ≥180 或舒张压 ≥120 mmHg，或空腹血糖低于 3.9 mmol/L 时，本工具保守暂停训练建议。无症状的极高血压可安静至少 1 分钟再测，仍高请立即联系医护。若怀疑低血糖，按医护事先制定的方案处理。实验室单位与参考区间因方法、年龄和生理状态而异，单次测量不能确诊。',
+      '收缩压 ≥180 或舒张压 ≥120 mmHg，或空腹血糖低于 3.9 或达到 13.9 mmol/L 时，本工具保守暂停训练建议。13.9 mmol/L 参考 ADA 糖尿病人群运动前避免高强度的阈值，用于提示复核，空腹记录不等同于当前血糖。血糖持续 ≥16.7 mmol/L，或伴呼吸困难、呼气有水果味、呕吐无法进食饮水，应立即到急诊就医。无症状的极高血压可安静至少 1 分钟再测，仍高请立即联系医护。若怀疑低血糖，按医护事先制定的方案处理。实验室单位与参考区间因方法、年龄和生理状态而异，单次测量不能确诊。',
     links: [
       [
         'AHA · 高血压紧急处理',
@@ -196,6 +203,8 @@ export const evidence: Evidence[] = [
         'CDC · 低血糖处理',
         'https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html',
       ],
+      ['ADA · 糖尿病与运动，表 1', 'https://doi.org/10.2337/dc16-1728'],
+      ['CDC · 高血糖紧急信号', 'https://www.cdc.gov/diabetes/about/diabetic-ketoacidosis.html'],
     ],
   },
 ]

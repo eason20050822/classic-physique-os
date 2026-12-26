@@ -295,6 +295,10 @@
 .more .item[aria-current] {
   background: #e6c27f1c;
 }
+.profileName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .choose {
   gap: 16px;
   text-align: left;

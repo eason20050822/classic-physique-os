@@ -32,6 +32,8 @@ import { ProfileFields, asStarter, startingValues } from '@/shell/ProfileFields'
 import { startProfile } from '@/lib/onboarding'
 import { scheduleProgram } from '@/lib/schedule'
 import { getDay } from '@/lib/time'
+import { pref, remember } from '@/state/persistence'
+import { cloudPayload } from '@/state/photos'
 import Backups from './Backups'
 import s from './settings.module.css'
 const CloudPanel = lazy(() => import('./CloudPanel'))
@@ -273,6 +275,14 @@ export default function Settings() {
 function SettingsPage({ initial }: { initial: Tab }) {
   const { profile, mode } = useApp()
   const [tab, switchTo] = useState<Tab>(initial)
+  const [includePhotos, setIncludePhotos] = useState(() => pref('backupPhotos') !== 'no')
+  const saveBackup: typeof exportBackup = (data, from) =>
+    exportBackup(includePhotos ? data : cloudPayload(data), from)
+  function togglePhotos(value: boolean) {
+    setIncludePhotos(value)
+    if (!remember('backupPhotos', value ? 'yes' : 'no'))
+      notify('设备未能记住照片选项，本次仍会按当前选择导出。', 'red')
+  }
   return (
     <div className="stack">
       <div className={s.intro}>
@@ -283,9 +293,10 @@ function SettingsPage({ initial }: { initial: Tab }) {
           <h2>{profile.person.name}</h2>
           <p className="meta">
             {mode === 'demo' ? '体验模式 · 16 周模拟赛季' : '个人模式 · ' + profile.days.length + ' 天记录'}
+            {!includePhotos && <span className="gold"> · 导出不含照片</span>}
           </p>
         </div>
-        <Button variant="outline" onClick={() => exportBackup(profile, mode)}>
+        <Button variant="outline" onClick={() => saveBackup(profile, mode)}>
           <Download />
           导出 JSON
         </Button>
@@ -295,10 +306,12 @@ function SettingsPage({ initial }: { initial: Tab }) {
       </div>
       <div className={s.layout}>
         {tab === 'profile' && <Identity />}
-        {tab === 'backup' && <Backups />}
+        {tab === 'backup' && (
+          <Backups includePhotos={includePhotos} togglePhotos={togglePhotos} saveBackup={saveBackup} />
+        )}
         {tab === 'cloud' && (
           <Suspense fallback={<p className="muted">正在读取连接状态</p>}>
-            <CloudPanel />
+            <CloudPanel saveBackup={saveBackup} />
           </Suspense>
         )}
         {tab === 'options' && <Preferences />}

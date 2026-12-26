@@ -45,6 +45,12 @@ html {
   overflow-wrap: anywhere;
   animation: arrive 0.2s ease-out;
 }
+/* Leave the whole rest bar actionable, including at the end of the page. */
+body:has(main [role='timer']) > .feedback {
+  bottom: calc(var(--nav-offset) + 9.25rem);
+  max-height: max(56px, calc(100dvh - var(--nav-offset) - 10rem));
+  overflow-y: auto;
+}
 .feedback > svg {
   color: var(--accent);
 }

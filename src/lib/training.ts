@@ -15,7 +15,7 @@ import { loadGuide, extraCandidates } from '@/data/load-guides'
 import { muscles } from '@/types'
 import { phaseAt } from './stage'
 import { swapInfo, substituteItem, eligibleSwap } from './substitution'
-import { clamp, diffDays, fmt, getDay, mean, round } from './time'
+import { clamp, diffDays, fmt, getDay, mean, normalized, round } from './time'
 
 export const isWork = (s: TrainingSet) => !s.warmup && s.rir <= 4 && s.reps > 0
 export const e1RM = (kg: number, reps: number, rir = 0): number | undefined => {
@@ -118,9 +118,11 @@ export function compareStrength(current: Day[], past: Day[], lib?: Library) {
   const a = best(current),
     b = best(past),
     matched = [...a.keys()].filter((k) => b.has(k))
+  const strength = mean(matched.map((k) => (a.get(k)!.max / b.get(k)!.max - 1) * 100))
+  const rirDelta = mean(matched.map((k) => a.get(k)!.rir - b.get(k)!.rir))
   return {
-    strength: mean(matched.map((k) => (a.get(k)!.max / b.get(k)!.max - 1) * 100)),
-    rirDelta: mean(matched.map((k) => a.get(k)!.rir - b.get(k)!.rir)),
+    strength: strength === undefined ? undefined : normalized(strength),
+    rirDelta: rirDelta === undefined ? undefined : normalized(rirDelta),
   }
 }
 export function safeSwaps(ids: string[], sore: Joint[], lib: Library) {
@@ -163,7 +165,30 @@ export function prescription(
   const [last, previous] = previousSets(profile, date, item.exerciseId)
   const volume = brain.volume.find((m) => m.muscle === ex.muscle)!
   const base = { key: 'rx-' + item.exerciseId, to: 'workout' as const }
-  if (brain.dayType === '休息' && !brain.pause)
+  if (brain.pause) {
+    const first = brain.alerts[0]
+    return {
+      ...base,
+      to: first?.to ?? 'recovery',
+      title: '暂停训练',
+      simple: '暂停训练。' + (first?.simple ?? '请先处理今天的身体不适。'),
+      science: first?.science ?? '暂停时不提供进阶建议。',
+      tone: 'red',
+    }
+  }
+  if (
+    brain.phase === '巅峰周' &&
+    (brain.deload || brain.soreJoints.length || brain.alerts.some((a) => a.key === 'lab-review'))
+  ) {
+    return {
+      ...base,
+      title: '优先休息',
+      simple: '今天先休息，核对恢复、关节和健康记录。赛前不追训练量。',
+      science: '巅峰周日历表示最多可做的量。疲劳、关节不适和待复查的读数优先于计划。',
+      tone: 'gold',
+    }
+  }
+  if (brain.dayType === '休息')
     return {
       ...base,
       title: '按计划休息',
@@ -172,13 +197,11 @@ export function prescription(
       science: '休息日不触发渐进超负荷。下次训练时重新评估余力和恢复。',
     }
   const hits = brain.soreJoints.filter((j) => ex.caution.includes(j))
-  if (brain.pause || hits.length)
+  if (hits.length)
     return {
       ...base,
       title: '先避开疼痛',
-      simple: brain.pause
-        ? '今天先停下训练。症状持续、加重或出现明显肿胀时请及时就医。'
-        : hits.join('、') + '有不适，跳过这个动作。平替也要先空载试做，仍痛就停。',
+      simple: hits.join('、') + '有不适，跳过这个动作。平替也要先空载试做，仍痛就停。',
       tone: 'red',
       science: '疼痛反馈优先于重量进度。动作库的关节负荷标签只能辅助筛查，不能判断损伤。',
     }
@@ -192,9 +215,9 @@ export function prescription(
       simple:
         '这个动作最多做 ' +
         item.sets +
-        ' 组，至少留 ' +
-        Math.max(3, item.rir) +
-        ' 次余力，动作变慢就收工。不要冲重量。',
+        (guide.unit === '次'
+          ? ' 组，至少留 ' + Math.max(3, item.rir) + ' 次余力，动作变慢就收工。不要冲重量。'
+          : ' 组，每组最多 ' + item.minReps + ' ' + guide.unit + '。姿势不稳就提前结束，不追重量或时长。'),
       science: '今天的目标组数已按常规总量的 ' + phaseDay.load + '% 分配。' + phaseDay.training,
       tone: 'gold',
     }
@@ -256,7 +279,11 @@ export function prescription(
   const t = top(last.sets),
     p = previous && top(previous.sets)
   const decline = p && (guide.isAssisted ? p.kg <= t.kg : p.kg >= t.kg) && p.reps > t.reps && t.rir <= p.rir
-  const hard = t.rir < item.rir || t.reps < item.minReps
+  // A heavy first set cannot hide failed back-off sets or prove that the full
+  // workload was completed at that load. Check every non-warmup set.
+  const hard = last.sets.some((s) => s.rir < Math.max(item.rir, 1) || s.reps < item.minReps)
+  const sameLoad = last.sets.every((s) => s.kg === t.kg)
+  const enoughSets = last.sets.length >= item.sets
   const hold =
     brain.alerts.some((a) => ['lab-review', 'fast'].includes(a.key)) ||
     brain.soreJoints.length > 0 ||
@@ -268,12 +295,18 @@ export function prescription(
   const ready =
     !hard &&
     !hold &&
-    last.sets.length >= item.sets &&
+    sameLoad &&
+    enoughSets &&
+    !decline &&
     last.sets.every((s) => s.reps >= item.maxReps && s.rir >= Math.max(item.rir, 1)) &&
     brain.confidence === '充足'
   const step = clamp(Math.floor(t.kg * 0.04 * 4) / 4, 0.25, 2.5)
   const canLoad =
-    loadGuide(ex).estimate && t.kg >= 5 && ex.kind !== '自重' && !['assisted', 'band'].includes(ex.equipment)
+    guide.estimate &&
+    t.kg >= 5 &&
+    t.kg + step <= 1500 &&
+    ex.kind !== '自重' &&
+    !['assisted', 'band'].includes(ex.equipment)
   const science =
     '上次 ' +
     last.date +
@@ -298,8 +331,14 @@ export function prescription(
         brain.confidence +
         '。近期力量、周容量与健康提示优先于本次进阶。'
       : ready
-        ? '所有正式组达到次数上限，仍留有余力。'
-        : '先满足目标次数和余力，再尝试进阶。')
+        ? '所有正式组在同一负荷达到次数上限，仍留有余力。'
+        : hard
+          ? '至少一组未达到次数下限或目标余力。'
+          : !sameLoad
+            ? '前后组重量不同，先在一致条件下完成计划组数，不以顶组推算整节进阶。'
+            : !enoughSets
+              ? '上次正式组数不足，暂不提高负荷。'
+              : '先满足目标次数和余力，再尝试进阶。')
   if (hold)
     return {
       ...base,
@@ -313,7 +352,12 @@ export function prescription(
     }
   return {
     ...base,
-    title: hard || decline ? '稳住动作' : ready ? '尝试进阶' : '累积次数',
+    title:
+      hard || decline
+        ? '稳住动作'
+        : ready && (!guide.isAssisted || t.kg > 0) && t.kg + step <= 1500
+          ? '尝试进阶'
+          : '累积次数',
     tone: hard || decline ? 'gold' : 'green',
     science,
     simple:
@@ -322,15 +366,27 @@ export function prescription(
           item.minReps +
           ' 次且还留 ' +
           Math.max(1, item.rir) +
-          ' 次余力的负荷，必要时适当减轻。'
+          (guide.isAssisted
+            ? ' 次余力的设置，必要时增加辅助重量，让动作更轻松。'
+            : ' 次余力的负荷，必要时适当减轻。')
         : ready && canLoad
           ? '热身顺利时试 ' + fmt(t.kg + step, 2) + ' kg。没有合适小片就保持 ' + t.kg + ' kg，继续做稳。'
           : ready
             ? guide.isAssisted
-              ? '动作稳定时，小幅减少辅助，回到次数范围下沿。'
-              : '先试多做 1 次，保持完整幅度。'
-            : '保持原负荷，' +
-              (t.reps < item.maxReps ? '试着多做 1 次，' : '把每一组都做稳，') +
-              '动作开始变形就收手。',
+              ? t.kg > 0
+                ? '动作稳定时，小幅减少辅助，回到次数范围下沿。'
+                : '已经是 0 公斤辅助。保持自重，先把每一组的幅度做稳。'
+              : t.kg + step > 1500
+                ? '保持原负荷，先核对重量单位和器械记录。'
+                : '先试多做 1 次，保持完整幅度。'
+            : !sameLoad || !enoughSets
+              ? '先选能稳稳做完 ' +
+                item.sets +
+                ' 组的同一档' +
+                (guide.isAssisted ? '辅助重量' : '重量') +
+                '。完成目标组数后再判断是否进阶。'
+              : '保持原负荷，' +
+                (t.reps < item.maxReps ? '试着多做 1 次，' : '把每一组都做稳，') +
+                '动作开始变形就收手。',
   }
 }

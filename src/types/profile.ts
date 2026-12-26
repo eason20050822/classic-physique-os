@@ -222,6 +222,8 @@ export const ProfileSchema = z
     equipmentNotes: z.record(id, z.string().max(500)).optional(),
   })
   .superRefine((p, c) => {
+    if (p.person.years > p.person.age)
+      c.addIssue({ code: 'custom', path: ['person', 'years'], message: '训练年限不能超过年龄' })
     if (p.person.show < p.person.start) c.addIssue({ code: 'custom', message: '比赛日早于起始日' })
     if (new Set(p.days.map((d) => d.date)).size !== p.days.length)
       c.addIssue({ code: 'custom', message: '同一日期有重复记录' })

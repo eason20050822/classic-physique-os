@@ -11,6 +11,7 @@ export function subscribeDialog(fn: () => void) {
 const stack = new Set<HTMLDialogElement>()
 let restore = ''
 export function showDialog(element: HTMLDialogElement) {
+  const opener = document.activeElement
   element.showModal()
   if (!stack.size) {
     restore = document.body.style.overflow
@@ -19,9 +20,20 @@ export function showDialog(element: HTMLDialogElement) {
   stack.add(element)
   changed()
   return () => {
+    const wasTop = topDialog() === element
     stack.delete(element)
     element.close()
     if (!stack.size) document.body.style.overflow = restore
+    const parent = topDialog()
+    if (
+      wasTop &&
+      opener instanceof HTMLElement &&
+      opener.isConnected &&
+      (!parent || parent.contains(opener)) &&
+      opener !== document.activeElement
+    ) {
+      opener.focus({ preventScroll: true })
+    }
     changed()
   }
 }

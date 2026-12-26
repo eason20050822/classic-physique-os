@@ -38,7 +38,7 @@ export default function Focus({
   record: () => void
 }) {
   const { lib, profile, brain } = useApp()
-  const { rows, focus } = priorities
+  const { rows, focus, excluded } = priorities
   const active = rows.find((row) => row.key === selected) ?? rows[0]
   const candidate = readings.filter((r) => r.key !== 'waist' && r.key !== 'shoulderWidth')
   const recorded = candidate.filter((r) => r.latest).length
@@ -48,7 +48,7 @@ export default function Focus({
     brain.deload ||
     brain.soreJoints.length > 0 ||
     brain.phase === '巅峰周' ||
-    brain.alerts.some((alert) => ['fast', 'stage-review', 'lab-review'].includes(alert.key))
+    brain.alerts.some((alert) => ['fast', 'stage-review', 'lab-review', 'performance'].includes(alert.key))
   return (
     <Card className={s.card}>
       <Title
@@ -60,6 +60,12 @@ export default function Focus({
       >
         弱项优先级
       </Title>
+      {excluded.length > 0 && (
+        <p className="gold">
+          {excluded.map((key) => names[key]).join('、')}
+          的推算值超出可记录范围，未用于排序。请打开围度目标核对腰围或指定这些部位的目标。
+        </p>
+      )}
       {active ? (
         <div className={s.analysis}>
           <ol className={s.order}>
@@ -71,7 +77,9 @@ export default function Focus({
                   <span className={s.compare}>
                     {readout(row.current)} / {readout(row.target)} cm
                   </span>
-                  <span className={s.percent}>差 {fmt(row.ratio * 100)}%</span>
+                  <span className={s.percent}>
+                    差 {row.ratio < 0.0001 ? '不足 0.01' : fmt(row.ratio * 100, row.ratio < 0.01 ? 2 : 1)}%
+                  </span>
                   <ChevronRight size={16} />
                 </button>
               </li>
@@ -84,7 +92,7 @@ export default function Focus({
         </div>
       ) : recorded ? (
         <div className={s.fallback}>
-          <h3>已测项目均达到个人参考</h3>
+          <h3>{excluded.length ? '暂无可确认的弱项' : '已测项目均达到个人参考'}</h3>
           <p>同样条件下定期复测，结合动作表现和照片判断下一步。</p>
           {recorded < candidate.length && (
             <>

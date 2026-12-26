@@ -1,8 +1,10 @@
 import type { Advice, Brain, Library, Muscle, Profile } from '@/types'
-import { measureLabels, ratioTargets } from './physique'
-import { diffDays, fmt, round, signed } from './time'
+import { measureLabels, ratioTargets, outlyingTargets } from './physique'
+import { diffDays, fmt, round, signed, normalized } from './time'
 import { beginnerFocus } from '@/data/seasons'
 
+const precision = (cm: number) => (round(cm) === round(cm, 2) ? 1 : 2)
+const measure = (cm: number) => fmt(cm, precision(cm))
 const candidates = [
   ['shoulders', '中束', 'draise-03', '让肘带动上臂抬起，保持肩部自然，放下时慢数两秒。'],
   ['chest', '胸', 'press-01', '双脚站稳，哑铃下放到肩前舒服的深度，再沿原路推回。'],
@@ -13,13 +15,14 @@ const candidates = [
 
 export function physiquePriorities(profile: Profile, date: string, b: Brain, lib: Library) {
   const targets = ratioTargets(profile.person.height, profile.person.targets)
+  const excluded = outlyingTargets(targets)
   const focus = beginnerFocus(profile.person)
   const caution =
     b.deload ||
     b.pause ||
     b.soreJoints.length > 0 ||
     b.phase === '巅峰周' ||
-    b.alerts.some((v) => ['fast', 'lab-review', 'stage-review'].includes(v.key))
+    b.alerts.some((v) => ['fast', 'lab-review', 'stage-review', 'performance'].includes(v.key))
   const history = profile.days
     .filter((d) => d.date <= date && d.measurements)
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -28,13 +31,13 @@ export function physiquePriorities(profile: Profile, date: string, b: Brain, lib
       const current = b.measured[key],
         target = targets[key],
         exercise = lib.exercise[id]
-      if (current === undefined || !exercise || target <= current) return []
+      if (current === undefined || !exercise || target <= current || excluded.includes(key)) return []
       const checks = history.filter((v) => v.measurements?.[key] !== undefined)
       const recent = checks[0]
       const prior = recent && checks.find((v) => diffDays(recent.date, v.date) >= 7)
-      const delta = prior ? round(current - prior.measurements![key]!) : undefined
+      const delta = prior ? normalized(current - prior.measurements![key]!) : undefined
       const fresh = !!recent && diffDays(date, recent.date) <= 21
-      const gap = round(target - current)
+      const gap = normalized(target - current)
       const volume = b.volume.find((v) => v.muscle === area)!
       const hasData = !!prior && fresh
       const action = caution
@@ -46,15 +49,17 @@ export function physiquePriorities(profile: Profile, date: string, b: Brain, lib
             : '下次练' + area + '时，把' + exercise.name + '放到靠前的位置，不额外加组。' + cue
       const advice: Advice = {
         key: 'focus-' + key,
-        title: measureLabels[key] + '与个人参考相差 ' + fmt(gap) + ' cm',
+        title: measureLabels[key] + '与个人参考相差 ' + (gap < 0.01 ? '不足 0.01' : measure(gap)) + ' cm',
         simple: action,
         science:
           '当前 ' +
-          fmt(current) +
+          measure(current) +
           ' cm，参考 ' +
-          fmt(target) +
+          measure(target) +
           ' cm。' +
-          (prior ? '较 ' + prior.date + ' 变化 ' + signed(delta) + ' cm。' : '尚无间隔一周的可比记录。') +
+          (prior
+            ? '较 ' + prior.date + ' 变化 ' + signed(delta, precision(delta ?? 0)) + ' cm。'
+            : '尚无间隔一周的可比记录。') +
           area +
           '近 7 天直接工作组 ' +
           volume.sets +
@@ -80,5 +85,5 @@ export function physiquePriorities(profile: Profile, date: string, b: Brain, lib
       ]
     })
     .sort((a, b) => b.ratio - a.ratio)
-  return { rows, focus, targets }
+  return { rows, focus, targets, excluded }
 }

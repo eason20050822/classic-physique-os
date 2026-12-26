@@ -37,7 +37,9 @@ const papers: [string, string][] = [
 function AdviceCard({ entry, onEdit }: { entry: CalendarDay; onEdit: () => void }) {
   const { brain } = useApp()
   const future = entry.difference > 0
-  const protectedDay = entry.protected && entry.carbFactor !== 1
+  const restFirst =
+    entry.selected &&
+    (brain.deload || brain.soreJoints.length > 0 || brain.alerts.some((a) => a.key === 'lab-review'))
   const stop = brain.pause
   const valid = isoDate.safeParse(entry.date).success
   function switchDate() {
@@ -52,7 +54,7 @@ function AdviceCard({ entry, onEdit }: { entry: CalendarDay; onEdit: () => void 
           <small>
             {dayLabel(entry.date)} · {entry.selected ? '当前日期' : future ? '计划预览' : '历史计划'}
           </small>
-          <h2>{stop ? '先处理暂停提醒' : protectedDay ? '保持基准餐量' : entry.name}</h2>
+          <h2>{stop ? '先处理暂停提醒' : restFirst ? '优先休息' : entry.name}</h2>
         </div>
       </div>
       {stop ? (
@@ -60,11 +62,7 @@ function AdviceCard({ entry, onEdit }: { entry: CalendarDay; onEdit: () => void 
       ) : (
         <>
           <p>
-            <Gloss>
-              {protectedDay
-                ? '保护模式已关闭碳水微调。沿用平常餐量和作息，先和运动营养师核对需要。'
-                : entry.simple}
-            </Gloss>
+            <Gloss>{restFirst ? '先复核恢复状态和身体感受，暂缓额外调整。' : entry.simple}</Gloss>
           </p>
           <div className={s.adviceBlock}>
             <h3>
@@ -72,7 +70,11 @@ function AdviceCard({ entry, onEdit }: { entry: CalendarDay; onEdit: () => void 
               训练安排
             </h3>
             <p>
-              <Gloss>{entry.training}</Gloss>
+              <Gloss>
+                {restFirst
+                  ? '今天先休息。日历为原计划上限，等不适消退并复核恢复情况后再练。'
+                  : entry.training}
+              </Gloss>
             </p>
           </div>
           <div className={s.adviceBlock}>
@@ -175,7 +177,12 @@ function WeekChart({
       </div>
       <div className={s.legendNote}>
         <small>
-          {entry.protected ? '保护模式 · 碳水维持基准' : '碳水较基准 ' + signed(entry.change, 0) + '%'}
+          {entry.protected
+            ? '保护模式 · 暂停碳水调整'
+            : (entry.constrained ? '已复核热量下限 · ' : '') +
+              '碳水较基准约 ' +
+              signed(entry.change, 0) +
+              '%'}
           {' · '}训练负荷按原定工作组数计
         </small>
         <p className="meta">组数和有氧为演练上限，休息日不加练。饮水、钠、钾仅作日常参考，无需追满。</p>

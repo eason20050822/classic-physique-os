@@ -17,7 +17,7 @@ import { openCalendar } from '@/state/overlays'
 import { isoDate, personSchema, phases } from '@/types'
 import type { Person } from '@/types'
 import { Button, Card, Field, Gloss, Modal, Num, Science, Segments, Title } from '@/ui'
-import { bandName, heightBand, readout } from './readings'
+import { bandName, heightBand, readout, gapMessage } from './readings'
 import type { Sample } from './readings'
 import { Basis, Sources } from './Sources'
 import s from './season.module.css'
@@ -147,13 +147,6 @@ function HeightEditor({ close }: { close: () => void }) {
       </form>
     </Modal>
   )
-}
-
-function gapMessage(value: number, limit: number) {
-  const diff = value - limit
-  if (diff === 0) return '与上限相同'
-  const amount = Math.abs(diff) < 0.01 ? '不足 0.01' : readout(Math.abs(diff))
-  return (diff > 0 ? '高于上限 ' : '低于上限 ') + amount + ' kg'
 }
 
 export function Competition({ last }: { last?: Sample }) {

@@ -1,5 +1,6 @@
 import { BackupSchema, ProfileSchema } from '@/types'
 import type { Library, Mode, Profile } from '@/types'
+import { today } from '@/lib/time'
 import { sessionFor } from '@/lib/training'
 export const namespace =
   'forma.' + (typeof location === 'undefined' ? '/' : location.pathname.replace(/index\.html$/, '')) + '.'
@@ -172,7 +173,7 @@ function saveJSON(content: string, label: string) {
   const a = document.createElement('a')
   const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }))
   a.href = url
-  a.download = 'FORMA-' + label + '-' + new Date().toISOString().slice(0, 10) + '.json'
+  a.download = 'FORMA-' + label + '-' + today() + '.json'
   document.body.append(a)
   try {
     a.click()

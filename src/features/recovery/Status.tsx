@@ -58,7 +58,7 @@ function dailyAdvice(brain: Brain, before: boolean) {
     return brain.deload
       ? '今天按计划休息。下一次训练前先复查疲劳和不适，必要时减载。'
       : '今天留给恢复，照常吃饭，明早再看看睡眠和关节感受。'
-  for (const key of ['lab-review', 'deload', 'joint', 'check', 'fast', 'stage']) {
+  for (const key of ['lab-review', 'deload', 'joint', 'check', 'fast', 'performance', 'stage']) {
     const message = messageFor(key)
     if (message) return message
   }

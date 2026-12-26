@@ -1,5 +1,5 @@
 import type { Day, DayType, Food, Intake, Library, Macros, Meal, Person, Phase, Target } from '@/types'
-import { clamp, round } from './time'
+import { clamp, round, normalized } from './time'
 export const nutrients = ['protein', 'carbs', 'fat', 'fiber', 'sodium', 'potassium'] as const
 export function energy(m: Pick<Macros, 'protein' | 'carbs' | 'fat'>) {
   return round(m.protein * 4 + m.carbs * 4 + m.fat * 9, 2)
@@ -24,7 +24,11 @@ export function mealInProgress(day: Day, asOf = day.date) {
   const logged = new Set(day.meals.map((m) => m.meal))
   // Midnight must not turn a partial diary into a very low-calorie day.
   if (day.menu?.length && day.menu.some((m) => !logged.has(m.meal))) return true
-  return logged.size < (day.mealCount ?? (day.menu?.length ? 2 : 5))
+  // Legacy custom menus can deliberately use fewer than five named slots.
+  if (!day.mealCount && day.menu?.length) return logged.size < 2
+  const count = day.mealCount ?? (logged.has(6) ? 6 : 5)
+  for (let slot = 1; slot <= count; slot++) if (!logged.has(slot)) return true
+  return false
 }
 export function intakeFor(day: Day, lib: Library): Intake | undefined {
   if (day.meals.length)
@@ -32,6 +36,10 @@ export function intakeFor(day: Day, lib: Library): Intake | undefined {
       day.meals.filter((m) => lib.food[m.foodId]).map((m) => mealMacros(m, lib.food[m.foodId])),
     )
   return day.macros ? { ...day.macros, kcal: energy(day.macros) } : undefined
+}
+// Recover the rounding remainder with whole grams, keeping the energy floor.
+export function carbFloor(kcal: number, protein: number, fat: number) {
+  return Math.max(0, Math.ceil((kcal - 4 * protein - 9 * fat) / 4))
 }
 export function targetsFor(
   person: Person,
@@ -45,7 +53,7 @@ export function targetsFor(
     Math.round(10 * weight + 6.25 * person.height - 5 * person.age + (male ? 5 : -161)),
   )
   const tdee = Math.max(rmr, person.maintenance ?? Math.round(rmr * person.activity))
-  const bmi = weight / (person.height / 100) ** 2
+  const bmi = normalized(weight / (person.height / 100) ** 2)
   const protect =
     bmi < 18.5 ||
     person.age < 20 ||
@@ -65,7 +73,10 @@ export function targetsFor(
   const budget = Math.max(rmr, Math.round(tdee * (1 + offset + shift)))
   const protein = Math.round(Math.min(weight * (phase === '备赛' ? 2 : 1.8), (budget * 0.32) / 4))
   const fat = Math.round(clamp(weight * 0.82, (budget * 0.23) / 9, (budget * 0.32) / 9))
-  const carbs = Math.round((budget - 4 * protein - 9 * fat) / 4)
+  const carbs = Math.max(
+    carbFloor(protect ? tdee : rmr, protein, fat),
+    Math.round((budget - 4 * protein - 9 * fat) / 4),
+  )
   const kcal = energy({ protein, carbs, fat })
   return {
     rmr,

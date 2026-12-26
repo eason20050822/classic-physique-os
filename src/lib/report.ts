@@ -49,7 +49,18 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
   const priorities = physiquePriorities(profile, date, b, lib)
   const has = (key: string) => b.alerts.some((a) => a.key === key)
   if (b.pause) {
-    add('pause', '暂停高强度训练，先处理今天的警报。', b.alerts[0].simple, b.alerts[0].to ?? 'health')
+    add('pause', '暂停训练，先处理今天的警报。', b.alerts[0].simple, b.alerts[0].to ?? 'health')
+  } else if (
+    b.phase === '巅峰周' &&
+    b.dayType === '休息' &&
+    (b.deload || b.soreJoints.length > 0 || has('lab-review'))
+  ) {
+    add(
+      'stage-rest',
+      '今天优先休息，先复核关节、疲劳和健康记录。',
+      '赛前安排是减量上限，出现不适时不需要补练。',
+      'recovery',
+    )
   } else if (b.deload) {
     add(
       'ease',
@@ -59,7 +70,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
     )
   }
   for (const joint of b.soreJoints.slice(0, 2)) {
-    if (b.pause) break
+    if (b.pause || b.dayType === '休息') break
     const match = b.swaps.find((s) => s.joints.includes(joint))
     add(
       'pain-' + ['肩', '肘', '腕', '下背', '膝', '踝'].indexOf(joint),
@@ -149,7 +160,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
       to: 'nutrition',
     })
   }
-  for (const key of ['fast', 'protect', 'plateau', 'diet', 'excess', 'low']) {
+  for (const key of ['fast', 'performance', 'protect', 'plateau', 'diet', 'excess', 'low']) {
     const advice = b.alerts.find((a) => a.key === key)
     if (!advice || b.pause || ((key === 'plateau' || key === 'low') && (b.deload || flags.length))) continue
     add(key, advice.simple, advice.science, advice.to ?? 'coach')
@@ -161,7 +172,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
       '有 ' + b.loggedMeals + ' 天可用于比较。未记完的日期暂不计入周均，可在分餐记录里确认全天已记完。',
       'nutrition',
     )
-  if (!b.pause && !b.deload && trainingDays < Math.min(2, profile.person.frequency))
+  if (!b.pause && !b.deload && b.phase !== '巅峰周' && trainingDays < Math.min(2, profile.person.frequency))
     add('baseline', '训练时记下动作、重量、次数和还能做几次。', lead.lead, 'workout')
   if (b.strength !== undefined) {
     const drop = b.strength < -4
@@ -202,7 +213,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
       to: 'checkin',
     })
   if (priorities.rows.length && !b.pause) context.push(priorities.rows[0].advice)
-  if (b.phase === '巅峰周' && !b.pause)
+  if (b.phase === '巅峰周' && !b.pause && !b.deload && !b.soreJoints.length && !has('lab-review'))
     add('stage', '演练一次五个规定动作，复核比赛日物品。', '保留充足体力，以完成上台流程为目标。', 'peak')
   if (!recent || b.waistDelta === undefined)
     add(
@@ -217,7 +228,8 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
     !b.soreJoints.length &&
     !flags.length &&
     b.phase !== '巅峰周' &&
-    !has('fast')
+    !has('fast') &&
+    !has('performance')
   ) {
     add(
       'keep',

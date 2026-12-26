@@ -29,7 +29,31 @@ export function loadGuide(ex: Exercise) {
   const isTime = timeBased.has(ex.id)
   const isDistance = carries.has(ex.id)
   const isAssisted = ex.equipment === 'assisted'
-  const single = ex.equipment === 'dumbbell'
+  const single = ex.equipment === 'dumbbell' || ['draise-11', 'curl-09'].includes(ex.id)
+  if (ex.id === 'grip-07')
+    return {
+      loadLabel: '单片重量',
+      unit: '秒',
+      estimate: false,
+      isAssisted: false,
+      note: '只记单手捏握的那一片重量。按较弱手能稳定保持的秒数记录，片子下滑前放稳。',
+    }
+  if (ex.id === 'core-05')
+    return {
+      loadLabel: '额外负重',
+      unit: '次',
+      estimate: false,
+      isAssisted: false,
+      note: '只用健腹轮填 0 公斤。记录膝盖到滚轮的距离和动作次数，不以负重估最大重量。',
+    }
+  if (['row-09', 'dpress-05'].includes(ex.id))
+    return {
+      loadLabel: '自由端片重',
+      unit: '次',
+      estimate: true,
+      isAssisted: false,
+      note: '只记地雷管自由端的装片总重，不计杆重。固定同一底座、握点和起始角度，只比较相同设置。',
+    }
   const loadLabel = isAssisted
     ? '辅助重量'
     : single

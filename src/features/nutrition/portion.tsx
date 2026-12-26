@@ -183,6 +183,7 @@ export function PortionEditor({
           items[position] = item
         } else items.push(item)
         d[scope] = items
+        if (!actual) d.mealCount ??= count === 6 ? 6 : 5
         if (actual) delete d.macros
       })
     )

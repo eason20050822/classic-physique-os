@@ -315,7 +315,7 @@ export function Profiles({ close }: { close: () => void }) {
     <Modal open title="选择档案" onClose={close}>
       <div className="stack">
         <div className="between">
-          <strong>{profile.person.name}</strong>
+          <strong className={s.profileName}>{profile.person.name}</strong>
           <Tag tone="green">
             {date} · {mode === 'demo' ? '模拟' : '个人'}
           </Tag>

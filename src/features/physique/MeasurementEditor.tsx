@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, Eraser, RotateCcw, Save, ScanLine } from 'lucide-react'
-import { measureTips, ratioTargets } from '@/lib/physique'
+import { measureTips, ratioTargets, outlyingTargets } from '@/lib/physique'
 import { getDay } from '@/lib/time'
 import { BodyOptions } from '@/shell/ProfileFields'
 import { editDay, editProfile, notify, useApp } from '@/state'
@@ -52,6 +52,7 @@ export default function MeasurementEditor({ when, close }: Props) {
   const tape = tapeOnly(data)
   const references =
     isGoal && MeasurementSchema.safeParse(tape).success ? ratioTargets(person.height, tape) : undefined
+  const excluded = references ? outlyingTargets(references) : []
   const erased = fields.filter((key) => data[key] === undefined && saved[key] !== undefined)
 
   function update(key: Metric, value?: number) {
@@ -221,6 +222,12 @@ export default function MeasurementEditor({ when, close }: Props) {
             ? '自定义值只用于个人外观对照。点击保存后更新参考线。'
             : '只填这天测过的项目。清空已有读数并保存，可删除该项。'}
         </p>
+        {excluded.length > 0 && (
+          <p className="gold" role="status">
+            {excluded.map((key) => names[key]).join('、')}
+            按比例推算后超出可记录范围，暂不参与弱项排序。请核对腰围或手动填写相应目标。
+          </p>
+        )}
         {error && (
           <p className="negative" role="alert">
             {error}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useLayoutEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, ReactNode, CSSProperties, InputHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, FlaskConical, X } from 'lucide-react'
@@ -222,7 +222,7 @@ export function Modal({
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const id = useId()
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = dialog.current
     if (!el || !open) return
     return showDialog(el)

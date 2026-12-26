@@ -8,6 +8,9 @@
 .hint-bubble {
   position: fixed;
   z-index: 10000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   color: #ebecef;
   background: #26272b;
   border: 1px solid #5a503e;

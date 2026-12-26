@@ -1,5 +1,6 @@
+import { MeasurementSchema, measurements } from '@/types'
 import type { Measurements, Person, WeightPoint, Day } from '@/types'
-import { addDays, diffDays, mean, round } from './time'
+import { addDays, diffDays, mean, normalized, round } from './time'
 
 export const measureLabels = {
   shoulderWidth: '肩宽',
@@ -37,17 +38,21 @@ export function weightCap(height: number, league: Person['league'] = 'pro') {
   return limits[league][i < 0 ? heightCuts.length : i]
 }
 export function ratioTargets(height: number, overrides: Measurements = {}): Required<Measurements> {
-  const waist = overrides.waist ?? round(height * 0.45)
+  const cm = (value: number) => round(normalized(value))
+  const waist = overrides.waist ?? cm(height * 0.45)
   return {
-    shoulderWidth: round(height * 0.235),
-    shoulders: round(waist * 1.618),
-    chest: round(waist * 1.42),
+    shoulderWidth: cm(height * 0.235),
+    shoulders: cm(waist * 1.618),
+    chest: cm(waist * 1.42),
     waist,
-    arm: round(waist * 0.52),
-    thigh: round(waist * 0.78),
-    calf: round(waist * 0.5),
+    arm: cm(waist * 0.52),
+    thigh: cm(waist * 0.78),
+    calf: cm(waist * 0.5),
     ...Object.fromEntries(Object.entries(overrides).filter(([, v]) => v !== undefined)),
   }
+}
+export function outlyingTargets(targets: Required<Measurements>) {
+  return measurements.filter((key) => !MeasurementSchema.shape[key].safeParse(targets[key]).success)
 }
 export function weightSeries(days: Day[], date: string, length = 112): WeightPoint[] {
   const map = new Map(days.map((d) => [d.date, d.weight]))

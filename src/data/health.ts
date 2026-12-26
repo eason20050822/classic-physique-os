@@ -117,6 +117,13 @@ export function labFlags(day: Day, sex: Person['sex']) {
       )
       continue
     }
+    if (key === 'glucose' && value >= 13.9) {
+      add(
+        '暂停训练，核对 mmol/L 单位并及时复测，立即联系医护。若血糖持续达到或超过 16.7 mmol/L，或呼吸困难、呼气有水果味、呕吐无法进食饮水，立即去急诊或呼叫当地急救。',
+        true,
+      )
+      continue
+    }
     if (bounds?.low !== undefined && value < bounds.low) {
       add('低于本次录入的参考下限 ' + bounds.low + '，请核对报告并咨询医护。')
       continue
@@ -126,11 +133,17 @@ export function labFlags(day: Day, sex: Person['sex']) {
       continue
     }
     if (bounds?.low !== undefined || bounds?.high !== undefined) continue
+    if ((key === 'sbp' && value < 90) || (key === 'dbp' && value < 60))
+      add(
+        '读数偏低，安静后复测，对照平时水平。若有头晕或晕厥请停止活动并及时求医。若意识不清、皮肤湿冷或呼吸急促，立即呼叫当地急救。',
+      )
     if ((key === 'sbp' && value >= 130) || (key === 'dbp' && value >= 80))
       add('高于一般成人血压筛查参考，请规范复测。反复偏高时咨询医生。')
     if (key === 'glucose' && value >= 5.6) add('空腹血糖值得复核，请确认空腹条件并与医生讨论复查。')
     if (key === 'rhr' && (value > 100 || value < 40))
-      add('先确认在静息状态、排除设备误读。持续偏离个人基线请咨询医护。')
+      add(
+        '先确认在静息状态、排除设备误读。持续偏离个人基线请咨询医护。若突然明显过快或过慢，尤其伴胸痛、气促、头晕或晕厥，请立即呼叫当地急救。',
+      )
     if ((key === 'totalC' && value >= 5) || (key === 'hdl' && value <= (sex === '男' ? 1 : 1.2)))
       add('超出一般成人血脂筛查参考，请结合完整血脂报告与个人风险复核。')
     if (key === 'egfr' && value < 60) add('请尽快请医生结合既往结果、尿检和肌肉量复核，单次估算不能确诊。')
@@ -155,6 +168,7 @@ export const healthLinks: [string, string][] = [
     '空腹血糖筛查',
     'https://www.niddk.nih.gov/health-information/professionals/clinical-tools-patient-management/diabetes/diabetes-prediabetes',
   ],
+  ['低血压及警示症状', 'https://www.nhlbi.nih.gov/health/low-blood-pressure'],
   ['血脂参考', 'https://www.nhs.uk/conditions/high-cholesterol/cholesterol-levels/'],
   [
     '肾功能估算局限',

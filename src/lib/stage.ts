@@ -1,6 +1,6 @@
 import type { Day, Library, PeakLog, Profile, Tone, Phase, Target } from '@/types'
-import { addDays, clamp, diffDays, getDay, lastWeight, round, signed } from './time'
-import { targetsFor, energy } from './diet'
+import { addDays, clamp, diffDays, getDay, lastWeight, round, signed, normalized } from './time'
+import { targetsFor, energy, carbFloor } from './diet'
 
 export interface LookResult {
   title: '先补记录' | '偏干瘪' | '饱满清晰' | '线条偏软' | '信号不一致' | '先查安全'
@@ -20,16 +20,28 @@ export function assessLook(log: PeakLog, current?: number, previous?: number, un
       tone: 'red',
     }
   const { fullness, retention, vascularity } = log
-  if (
-    !current ||
-    !previous ||
-    !Number.isFinite(current + previous) ||
-    current <= 0 ||
-    previous <= 0 ||
-    !fullness ||
-    !retention ||
-    !vascularity
-  ) {
+  const delta =
+    current &&
+    previous &&
+    current > 0 &&
+    previous > 0 &&
+    Number.isFinite(current + previous) &&
+    Number.isFinite(current / previous)
+      ? normalized((current / previous - 1) * 100)
+      : undefined
+  if (delta !== undefined && Math.abs(delta) >= 2)
+    return {
+      delta,
+      title: '先查安全',
+      en: 'Pause',
+      simple: '今天体重变动较大。先停练，核对秤和称重条件，保持平常饮水调味，持续异常或伴不适请联系医护。',
+      science:
+        '晨重变化 ' +
+        signed(delta, 2) +
+        '%。单日变动绝对值达到 2% 时先复核。此处是保守分流线，不能据此估算脱水程度。',
+      tone: 'red',
+    }
+  if (delta === undefined || !fullness || !retention || !vascularity) {
     return {
       title: '先补记录',
       en: 'Check-in',
@@ -38,7 +50,6 @@ export function assessLook(log: PeakLog, current?: number, previous?: number, un
       tone: 'blue',
     }
   }
-  const delta = (current / previous - 1) * 100
   const detail =
     '晨重变化 ' +
     signed(delta, 2) +
@@ -49,21 +60,12 @@ export function assessLook(log: PeakLog, current?: number, previous?: number, un
     '/5，持水感 ' +
     retention +
     '/5。'
-  if (Math.abs(delta) >= 2)
-    return {
-      delta,
-      title: '先查安全',
-      en: 'Pause',
-      simple: '今天体重变动较大。先核对秤和称重条件，保持平常饮水调味，持续异常或伴不适请联系医护。',
-      science: detail + '单日变动绝对值达到 2% 时先复核。此处是保守分流线，不能据此估算脱水程度。',
-      tone: 'red',
-    }
   if (fullness >= 4 && vascularity >= 4 && retention <= 2 && Math.abs(delta) <= 1)
     return {
       delta,
       title: '饱满清晰',
       en: 'Full & Dry',
-      simple: '维持演练过的餐量和作息。短时间走一轮造型，结束后休息，不追求额外干度。',
+      simple: '维持演练过的餐量和作息。先遵循今天的休息安排，不追求额外干度。',
       science:
         detail +
         '饱满和血管评分都至少 4 分、持水感不超过 2 分且晨重变化不超过 1%。该模式只描述外观，不能证明电解质状态。',
@@ -119,25 +121,61 @@ export function fatAt(profile: Profile, date: string) {
     .sort((a, b) => b.date.localeCompare(a.date))[0]
   return recent?.bodyFat ?? profile.person.bodyFat
 }
-export function peakTarget(profile: Profile, lib: Library, date: string, asOf = date): Target {
+export function peakDetail(profile: Profile, lib: Library, date: string, asOf = date) {
   const anchor = addDays(profile.person.show, -7)
   const reference = asOf < date ? asOf : date
   const weight = lastWeight(profile, reference < anchor ? reference : anchor)
-  const base = targetsFor({ ...profile.person, bodyFat: fatAt(profile, reference) }, weight, '休息', '巅峰周')
+  const person = { ...profile.person, bodyFat: fatAt(profile, reference) }
+  const base = targetsFor(person, weight, '休息', '巅峰周')
+  const current = targetsFor(person, lastWeight(profile, reference), '休息', '巅峰周')
+  const protect = base.protected || current.protected
   const dayOffset = diffDays(date, profile.person.show)
   const entry = lib.peakPlan.find((p) => p.offset === dayOffset)
-  const factor = base.protected ? 1 : clamp(entry?.carbFactor ?? 1, 0.8, 1.2)
-  const carbs = Math.round(base.carbs * factor)
+  const factor = protect ? 1 : clamp(entry?.carbFactor ?? 1, 0.8, 1.2)
+  const floor = protect ? Math.max(base.tdee, current.tdee) : Math.max(base.rmr, current.rmr)
+  const planned = Math.round(base.carbs * factor)
+  const minimum = carbFloor(floor, base.protein, base.fat)
+  // Cancel the downward trial whenever it would cross the floor. This keeps
+  // the calendar, the meal plan and the coach on the same baseline.
+  const constrained = minimum > planned
+  const carbs = constrained ? Math.max(minimum, base.carbs) : planned
   const kcal = energy({ ...base, carbs })
-  return { ...base, carbs, kcal, fiber: Math.round(kcal * 0.014) }
+  const target: Target = { ...base, protected: protect, carbs, kcal, fiber: Math.round(kcal * 0.014) }
+  const change = protect || !base.carbs ? 0 : round((carbs / base.carbs - 1) * 100, 0)
+  const override =
+    protect || constrained
+      ? {
+          name: '复核基准餐量',
+          simple: protect
+            ? '保护模式下先维持规律饮食，不再减餐。请运动营养师核对基准餐量和个人需要。'
+            : '计划已触及估算的静息消耗下限。今天维持基准餐量，核对输入的维持热量，先别减餐。',
+          science:
+            '参考体重 ' +
+            weight +
+            ' kg，按最近可用体重与体脂再次检查。' +
+            (protect ? '保护模式不做额外碳水调整。' : '取消会使计划低于静息消耗的下调。') +
+            '当天参考下限 ' +
+            floor +
+            ' kcal，按整克核对为 ' +
+            kcal +
+            ' kcal。估算下限不能代替个人需要评估。',
+          checkpoint: '核实晨重、饮食和身体感受。出现明显不适时暂停排练，请医护人员评估。',
+        }
+      : undefined
+  return { target, change, constrained, override }
+}
+export function peakTarget(profile: Profile, lib: Library, date: string, asOf = date) {
+  return peakDetail(profile, lib, date, asOf).target
 }
 export function peakCalendar(profile: Profile, lib: Library, date: string) {
   return lib.peakPlan.map((entry) => {
     const when = addDays(profile.person.show, entry.offset),
       day = getDay(profile, when)
-    const base = peakTarget(profile, lib, when, date)
+    const { target: base, change, constrained, override } = peakDetail(profile, lib, when, date)
     return {
       ...entry,
+      ...override,
+      constrained,
       date: when,
       selected: date === when,
       day,
@@ -147,7 +185,7 @@ export function peakCalendar(profile: Profile, lib: Library, date: string) {
       water: base.water,
       protected: base.protected,
       difference: diffDays(when, date),
-      change: base.protected ? 0 : round((entry.carbFactor - 1) * 100, 0),
+      change,
     }
   })
 }

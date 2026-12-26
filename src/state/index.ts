@@ -61,7 +61,7 @@ export function openOnboarding() {
 function routeFromLocation() {
   const [slug, key] = location.hash.replace(/^#\/?/, '').split('/')
   const route = routes.find((r) => r === slug) ?? 'dashboard'
-  let param = ''
+  let param: string
   try {
     param = decodeURIComponent(key ?? '').slice(0, 128)
   } catch {

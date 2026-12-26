@@ -21,6 +21,11 @@ export function groupedMenu(theme: MenuTheme, count: 5 | 6) {
 export function mealTotal(entries: Meal[], lib: Library): Intake {
   return macrosTotal(entries.map((m) => mealMacros(m, lib.food[m.foodId])))
 }
+export function menuDeviation(actual: Intake, target: Target) {
+  return Math.max(
+    ...(['kcal', ...macroKeys] as const).map((k) => Math.abs(actual[k] - target[k]) / Math.max(1, target[k])),
+  )
+}
 export function convertedWeight(m: Meal, food: Food, cooked: boolean, ratio = food.yieldFactor) {
   return round(rawGrams(m, food) * (cooked ? ratio : 1))
 }

@@ -38,7 +38,7 @@ function comparable(days: Day[], lib: Library) {
   )
 }
 
-const safety = ['bp', 'glucose', 'stage-review', 'joint', 'lab-review']
+const safety = ['bp', 'glucose', 'stage-review', 'joint']
 export function destination(to: Route | undefined, pause: boolean) {
   if (pause && (to === 'workout' || to === 'programs')) return 'recovery'
   return to
@@ -55,7 +55,7 @@ function adviceFor(brain: Brain, context: Advice[], before: boolean) {
     return a
   }
   const alerts = brain.alerts.map(adapt)
-  const urgent = [...safety, ...(brain.pause ? ['deload'] : [])].flatMap((key) =>
+  const urgent = [...safety, ...(brain.pause ? ['deload'] : []), 'lab-review'].flatMap((key) =>
     alerts.filter((a) => a.key === key),
   )
   let lead = urgent[0] ?? alerts[0]
@@ -88,7 +88,7 @@ export function buildReview({ brain: b, date, day, profile, lib }: RecordInput) 
     const score =
       p.date === date
         ? readiness(b)
-        : d && (d.recovery || d.health || d.peak)
+        : d && (d.recovery || d.health || d.peak || d.weight !== undefined)
           ? readiness(assess(profile, p.date, lib))
           : undefined
     return {

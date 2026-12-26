@@ -1,11 +1,22 @@
 import type { Advice, Brain, Library, Profile, Measurements } from '@/types'
 import { labFlags, markers } from '@/data/health'
 import { joints } from '@/types'
-import { addDays, clamp, diffDays, fmt, getDay, lastWeight, mean, signed, windowDays } from './time'
+import {
+  addDays,
+  clamp,
+  diffDays,
+  fmt,
+  getDay,
+  lastWeight,
+  mean,
+  normalized,
+  signed,
+  windowDays,
+} from './time'
 import { intakeFor, targetsFor, mealInProgress } from './diet'
-import { assessLook, previousMorning, phaseAt, peakTarget, fatAt } from './stage'
+import { assessLook, previousMorning, phaseAt, peakTarget, peakDetail, fatAt } from './stage'
 import { kgSlope, weightSeries } from './physique'
-import { compareStrength, safeSwaps, sessionFor, weeklyLoads } from './training'
+import { compareStrength, safeSwaps, sessionFor, weeklyLoads, isWork } from './training'
 
 export function targetAt(profile: Profile, date: string, lib: Library) {
   const phase = phaseAt(profile, date)
@@ -25,6 +36,7 @@ function plateauAction(
   steps: number | undefined,
   change: number | undefined,
   hasWaist: boolean,
+  canReduce: boolean,
 ): Pick<Advice, 'simple' | 'to'> {
   if (!foodOK) return { simple: '把漏记的零食、用油和饮料补齐，先连续记满一周。', to: 'nutrition' }
   if (hold)
@@ -38,6 +50,11 @@ function plateauAction(
   if (change > 0.1)
     return { simple: '这周已经多走了不少。先维持现在的步数和餐量，7 天后复查。', to: 'recovery' }
   if (steps < 10000) return { simple: '每天轻松多走 800 步，餐量不动，7 天后复查。', to: 'recovery' }
+  if (!canReduce)
+    return {
+      simple: '休息日的餐量已经接近估算的静息消耗，先维持饮食和活动，请营养师核对摄入与恢复。',
+      to: 'nutrition',
+    }
   return {
     simple: '活动量已经不低。先核对份量，营养师确认摄入充足后，可只在休息日少 15 克碳水，7 天后再评估。',
     to: 'nutrition',
@@ -46,7 +63,7 @@ function plateauAction(
 export function assess(profile: Profile, date: string, lib: Library): Brain {
   const { person } = profile,
     day = getDay(profile, date)
-  const { plan, session, sessionIndex, dayType } = sessionFor(profile, date, lib)
+  const { plan, session, sessionIndex, dayType: plannedType } = sessionFor(profile, date, lib)
   const phase = phaseAt(profile, date)
   const weight = lastWeight(profile, date)
   const week = Math.max(1, Math.floor(diffDays(date, person.start) / 7) + 1),
@@ -59,14 +76,14 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
   const waists = days14.filter((d) => d.measurements?.waist !== undefined)
   const waistDelta =
     waists.length >= 2 && diffDays(waists.at(-1)!.date, waists[0].date) >= 5
-      ? waists.at(-1)!.measurements!.waist! - waists[0].measurements!.waist!
+      ? normalized(waists.at(-1)!.measurements!.waist! - waists[0].measurements!.waist!)
       : undefined
   const series = weightSeries(history, date, 112),
     avg = series.at(-1)?.avg,
     previousAvg = series.at(-8)?.avg
   const rate =
     avg && previousAvg && series.at(-1)!.count >= 4 && series.at(-8)!.count >= 4
-      ? (avg / previousAvg - 1) * 100
+      ? normalized((avg / previousAvg - 1) * 100)
       : undefined
   const slope = kgSlope(days7)
   const recentWeights = days7.filter((d) => d.weight !== undefined)
@@ -74,11 +91,12 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     slope !== undefined &&
     recentWeights.length >= 5 &&
     diffDays(recentWeights.at(-1)!.date, recentWeights[0].date) >= 5
-      ? (700 * slope) / weight
+      ? normalized((700 * slope) / weight)
       : undefined
   const earlyDrop = rate === undefined && (weeklySlope ?? 0) < -1
   const rapid = (rate ?? 0) < -1 || earlyDrop
   const { strength, rirDelta } = compareStrength(days7, prior, lib)
+  const losingStrength = (strength ?? 0) < -5 || (rirDelta ?? 0) < -1
   const volume = weeklyLoads(days7, prior, lib, person)
   const target = targetAt(profile, date, lib),
     intake = intakeFor(day, lib)
@@ -86,7 +104,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
   const adherentDays = meals.filter((d) => {
     const n = intakeFor(d, lib)!
     const t = targetAt(profile, d.date, lib)
-    return Math.abs(n.kcal / t.kcal - 1) <= 0.1 && n.protein >= 0.9 * t.protein
+    return normalized(Math.abs(n.kcal - t.kcal) * 10) <= t.kcal && normalized(n.protein * 10) >= 9 * t.protein
   }).length
   const loggedMeals = meals.length,
     adherence = loggedMeals ? (100 * adherentDays) / loggedMeals : undefined
@@ -102,7 +120,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     phase === '备赛' &&
     trend !== undefined &&
     ten.filter((d) => d.weight !== undefined).length === 10 &&
-    Math.abs((trend * 7) / weight) < 0.0015 &&
+    Math.abs(normalized((trend * 700) / weight)) < 0.15 &&
     rate !== undefined &&
     Math.abs(rate) < 0.3 &&
     Math.abs(weeklySlope ?? 0) < 0.5 &&
@@ -111,9 +129,11 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     health = day.health
   const soreJoints = joints.filter((j) => (r?.pain?.[j] ?? 0) > 0)
   const pain = Math.max(0, ...soreJoints.map((j) => r?.pain?.[j] ?? 0))
-  const alertBP = (health?.sbp ?? 0) >= 180 || (health?.dbp ?? 0) >= 120
+  const flags = labFlags(day, person.sex)
+  const alertBP = flags.some((f) => f.urgent && (f.key === 'sbp' || f.key === 'dbp'))
+  const urgentGlucose = flags.find((f) => f.urgent && f.key === 'glucose')
   const lowGlucose = (health?.glucose ?? 5) < 3.9
-  const otherFlags = labFlags(day, person.sex).filter((f) => !f.urgent)
+  const otherFlags = flags.filter((f) => !f.urgent)
   const pending = days7.flatMap((d, index) =>
     d.date === date
       ? []
@@ -122,8 +142,11 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
           .map((flag) => d.date + ' ' + markers[flag.key].name),
   )
   const reviewHealth = otherFlags.length > 0 || pending.length > 0
-  const redFlag = alertBP || lowGlucose
-  const look = day.peak ? assessLook(day.peak, day.weight, previousMorning(profile.days, date)) : undefined
+  const redFlag = alertBP || !!urgentGlucose
+  const look =
+    day.peak || phase === '巅峰周'
+      ? assessLook(day.peak ?? {}, day.weight, previousMorning(profile.days, date))
+      : undefined
   const stageReview = look?.title === '先查安全'
   const pause =
     redFlag || stageReview || pain >= 7 || (r?.sleep ?? 8) < 4 || (r?.fatigue === 5 && (r?.quality ?? 5) <= 2)
@@ -172,21 +195,25 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     0,
     pause ? 25 : deload ? 59 : confidence === '待记录' ? 65 : confidence === '有限' ? 80 : 100,
   )
+  const stageRest = phase === '巅峰周' && (deload || soreJoints.length > 0 || reviewHealth)
+  const dayType = stageRest ? '休息' : plannedType
   const readinessText = pause
     ? '暂停训练'
-    : dayType === '休息'
-      ? '按计划休息'
-      : deload
-        ? '减量保状态'
-        : confidence === '待记录'
-          ? '先做恢复打卡'
-          : phase === '巅峰周'
-            ? '轻练保状态'
-            : soreJoints.length
-              ? '绕开不适部位'
-              : readiness >= 88 && person.years >= 1 && !reviewHealth && !rapid && (strength ?? 0) >= -5
-                ? '可尝试进阶'
-                : '正常按表练'
+    : stageRest
+      ? '优先休息'
+      : dayType === '休息'
+        ? '按计划休息'
+        : deload
+          ? '减量保状态'
+          : confidence === '待记录'
+            ? '先做恢复打卡'
+            : phase === '巅峰周'
+              ? '轻练保状态'
+              : soreJoints.length
+                ? '绕开不适部位'
+                : readiness >= 88 && person.years >= 1 && !reviewHealth && !rapid && !losingStrength
+                  ? '可尝试进阶'
+                  : '正常按表练'
   const swaps =
     pause || dayType === '休息'
       ? []
@@ -207,12 +234,14 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       tone: 'red',
       to: 'health',
     })
-  if (lowGlucose)
+  if (urgentGlucose)
     add({
       key: 'glucose',
-      title: '先处理低血糖风险',
-      simple: '先停练，按个人低血糖处理方案复测并联系医护。意识不清或无法吞咽时立即呼叫急救，不要喂食。',
-      science: '今日空腹血糖低于 3.9 mmol/L，优先核对单位与测量情况。',
+      title: lowGlucose ? '先处理低血糖风险' : '先处理高血糖风险',
+      simple: urgentGlucose.message,
+      science: lowGlucose
+        ? '今日空腹血糖低于 3.9 mmol/L，优先核对单位与测量情况。'
+        : '今日空腹血糖达到 13.9 mmol/L 或以上。按照保守原则，先暂停训练并与医护核实。空腹报告不能代表现在的血糖。',
       tone: 'red',
       to: 'health',
     })
@@ -224,6 +253,57 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       science: look.science,
       tone: 'red',
       to: 'peak',
+    })
+  if (soreJoints.length)
+    add({
+      key: 'joint',
+      title: soreJoints.join('、') + '需要留意',
+      simple: pause
+        ? '先停练，明显疼痛、外伤或活动受限时及时就医。'
+        : stageRest
+          ? '今天优先休息，不做替换或加练。若疼痛持续请找专业人员评估。'
+          : '先跳过引起不适的动作。' +
+            (swaps.length
+              ? '可试 ' + swaps[0].to.name + '，空载仍痛就停。'
+              : '无痛范围内活动，持续不适请找专业人员评估。'),
+      science:
+        '今日最高不适 ' +
+        pain +
+        '/10。按主肌、计量单位和关节标签筛选，优先相近路径。未标记风险不代表动作一定无痛。',
+      tone: 'red',
+      to: pause || dayType === '休息' ? 'recovery' : 'workout',
+    })
+  if (confidence === '待记录' && !pause)
+    add({
+      key: 'check',
+      title: '先了解今天的状态',
+      simple: '先记昨晚睡了多久、累不累、哪里疼，再决定今天练多重。',
+      science: '缺少当日恢复资料，战备分暂时封顶 65。这个分数是训练提示，不能判断身体是否健康。',
+      tone: 'blue',
+      to: 'recovery',
+    })
+  if (deload && !redFlag)
+    add({
+      key: 'deload',
+      title: pause || stageRest ? '把恢复放在第一位' : '安排减载',
+      simple: pause
+        ? (r?.sleep !== undefined && r.sleep < 4
+            ? '昨晚只睡了 ' + fmt(r.sleep) + ' 小时，今天先停练。'
+            : '今天先停练。') + '休息并复查睡眠和不适，持续异常请咨询专业人士。'
+        : stageRest
+          ? '今天休息，不补训练量。明早复查睡眠、疲劳和不适，再看赛前安排。'
+          : '本周先减掉约三分之一的工作组，每组留 3 次余力，睡好再评估。',
+      science:
+        '近 7 天高疲劳 ' +
+        recentFatigue +
+        ' 天，均睡 ' +
+        fmt(sleep) +
+        ' 小时，同动作估算力量变化 ' +
+        signed(strength) +
+        '%。' +
+        reasons.join('，'),
+      tone: pause && !stageReview && pain < 7 ? 'red' : 'gold',
+      to: 'recovery',
     })
   if (reviewHealth)
     add({
@@ -241,51 +321,24 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       tone: 'gold',
       to: 'health',
     })
-  if (soreJoints.length)
+  if (losingStrength && !pause && !deload && !rapid) {
     add({
-      key: 'joint',
-      title: soreJoints.join('、') + '需要留意',
-      simple: pause
-        ? '先停练，明显疼痛、外伤或活动受限时及时就医。'
-        : '先跳过引起不适的动作。' +
-          (swaps.length
-            ? '可试 ' + swaps[0].to.name + '，空载仍痛就停。'
-            : '无痛范围内活动，持续不适请找专业人员评估。'),
+      key: 'performance',
+      title: '上次训练比平时吃力',
+      simple:
+        dayType === '休息'
+          ? '今天按计划休息，下次先复核动作和余力。'
+          : '今天不加重量或次数。核对主项的器械、幅度和休息时间，先用能多留 3 次余力的重量做稳。',
       science:
-        '今日最高不适 ' +
-        pain +
-        '/10。按主肌、计量单位和关节标签筛选，优先相近路径。未标记风险不代表动作一定无痛。',
-      tone: 'red',
+        '相邻两周同动作估算力量变化 ' +
+        signed(strength, 2) +
+        '%，对应组 RIR 变化 ' +
+        signed(rirDelta, 2) +
+        '。估算力量下降超过 5% 或余力减少超过 1 次时，先排查动作条件与疲劳，不能据此判断肌肉流失。',
+      tone: 'gold',
       to: 'workout',
     })
-  if (confidence === '待记录' && !pause)
-    add({
-      key: 'check',
-      title: '先了解今天的状态',
-      simple: '先记昨晚睡了多久、累不累、哪里疼，再决定今天练多重。',
-      science: '缺少当日恢复资料，战备分暂时封顶 65。这个分数是训练提示，不能判断身体是否健康。',
-      tone: 'blue',
-      to: 'recovery',
-    })
-  if (deload && !redFlag)
-    add({
-      key: 'deload',
-      title: pause ? '把恢复放在第一位' : '安排减载',
-      simple: pause
-        ? '今天先停练。休息并复查睡眠和不适，持续异常请咨询专业人士。'
-        : '本周先减掉约三分之一的工作组，每组留 3 次余力，睡好再评估。',
-      science:
-        '近 7 天高疲劳 ' +
-        recentFatigue +
-        ' 天，均睡 ' +
-        fmt(sleep) +
-        ' 小时，同动作估算力量变化 ' +
-        signed(strength) +
-        '%。' +
-        reasons.join('，'),
-      tone: 'gold',
-      to: 'recovery',
-    })
+  }
   if (target.protected)
     add({
       key: 'protect',
@@ -295,7 +348,6 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       tone: 'gold',
       to: 'nutrition',
     })
-  const losingStrength = (strength ?? 0) < -5 || (rirDelta ?? 0) < -1
   if (earlyDrop)
     add({
       key: 'fast',
@@ -338,15 +390,17 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     !reviewHealth &&
     (person.goal !== '备赛' || daysLeft > 7)
   ) {
+    const rest = targetsFor({ ...person, bodyFat: fatAt(profile, date) }, weight, '休息', phase)
+    const canReduce = !rest.protected && rest.kcal - 60 >= rest.rmr
     const foodOK = loggedMeals >= 6 && (adherence ?? 0) >= 80
     const enoughSteps =
       stepCoverage && steps !== undefined && oldSteps !== undefined && oldSteps > 0 && steps > 0
     const hold = losingStrength || confidence !== '充足'
-    const change = enoughSteps ? (steps - oldSteps) / oldSteps : undefined
+    const change = enoughSteps ? normalized((steps - oldSteps) / oldSteps) : undefined
     add({
       key: 'plateau',
       title: '体重趋稳，先看执行',
-      ...plateauAction(foodOK, hold, steps, change, waistDelta !== undefined),
+      ...plateauAction(foodOK, hold, steps, change, waistDelta !== undefined, canReduce),
       science:
         '7 天晨重斜率 ' +
         signed(slope, 3) +
@@ -362,12 +416,16 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
         fmt(steps, 0) +
         ' 步，上周日均 ' +
         fmt(oldSteps, 0) +
-        ' 步。两周各记录至少 4 天、步数变化在 10% 内时才视为活动稳定。只调整一个变量。',
+        ' 步。两周各记录至少 4 天、步数变化在 10% 内时才视为活动稳定。休息日估算 ' +
+        rest.kcal +
+        ' kcal，静息消耗约 ' +
+        rest.rmr +
+        ' kcal。只调整一个变量。',
       tone: 'gold',
     })
   }
   const high = volume.filter((v) => v.sets > v.mav).sort((a, b) => b.sets / b.mrv - a.sets / a.mrv)[0]
-  if (high)
+  if (high && !pause)
     add({
       key: 'excess',
       title: high.muscle + '训练量偏高',
@@ -383,7 +441,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       tone: high.tone,
       to: 'programs',
     })
-  const trained = days7.filter((d) => d.sets.some((s) => !s.warmup)).length
+  const trained = days7.filter((d) => d.sets.some(isWork)).length
   // Forecast only for timing the "add work" prompt. Weekly totals always use
   // completed working sets. Don't remind someone to add sets mid-session.
   const leftFor = (muscle: string) =>
@@ -453,7 +511,8 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       to: 'nutrition',
     })
   if (phase === '巅峰周' && !pause) {
-    const plan = lib.peakPlan.find((e) => e.offset === -daysLeft)
+    const entry = lib.peakPlan.find((e) => e.offset === -daysLeft)
+    const plan = entry && { ...entry, ...peakDetail(profile, lib, date).override }
     if (look && look.title !== '先补记录')
       add({
         key: 'stage-look',
@@ -468,7 +527,9 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
         key: 'stage',
         title: plan.name,
         simple:
-          deload || soreJoints.length ? '优先休息。按日历复查状态，维持平时的饮水与调味。' : plan.simple,
+          deload || soreJoints.length || reviewHealth
+            ? '优先休息。按日历复查状态，维持平时的饮水与调味。'
+            : plan.simple,
         science: plan.science,
         tone: 'gold',
         to: 'peak',
@@ -490,7 +551,11 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       simple:
         dayType === '休息'
           ? '照常吃饭，散步放松。明天再看状态。'
-          : '按今天的计划练。热身顺利，再按上次成绩决定是否多做 1 次。',
+          : readinessText === '可尝试进阶'
+            ? '按今天的计划热身，逐项查看上次各组的完成情况，再按动作建议决定是否进阶。'
+            : confidence !== '充足'
+              ? '先补记睡眠、疲劳和关节感受，今天先不追重量。'
+              : '按表完成动作，保持完整幅度和计划余力。',
       science:
         '战备 ' +
         readiness +

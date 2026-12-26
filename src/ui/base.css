@@ -578,6 +578,7 @@ textarea {
 }
 .modal-inner {
   padding: var(--pad);
+  overflow-wrap: anywhere;
 }
 @media (max-width: 1140px) {
   .grid4 {

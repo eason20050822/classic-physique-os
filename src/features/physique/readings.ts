@@ -1,5 +1,5 @@
 import { measureLabels, heightCuts } from '@/lib/physique'
-import { fmt, round, signed } from '@/lib/time'
+import { fmt, round, signed, normalized } from '@/lib/time'
 import { measurements } from '@/types'
 import type { Day, Measurements } from '@/types'
 
@@ -15,6 +15,12 @@ export const shortDate = (date: string) => date.slice(5).replace('-', '/')
 export const precision = (value: number | undefined) =>
   value !== undefined && round(value) !== round(value, 2) ? 2 : 1
 export const readout = (value: number | undefined) => fmt(value, precision(value))
+export function gapMessage(value: number, limit: number) {
+  const diff = normalized(value - limit)
+  if (diff === 0) return '与上限相同'
+  const amount = Math.abs(diff) < 0.01 ? '不足 0.01' : readout(Math.abs(diff))
+  return (diff > 0 ? '高于上限 ' : '低于上限 ') + amount + ' kg'
+}
 export const change = (delta: number | undefined) =>
   delta === undefined ? '—' : signed(round(delta, 2), precision(delta))
 
@@ -58,8 +64,8 @@ export function comparison(history: History, targets: Required<Measurements>) {
       latest,
       prior,
       delta,
-      difference: latest ? latest.value - target : undefined,
-      ratio: latest ? latest.value / target : undefined,
+      difference: latest && Number.isFinite(target) ? normalized(latest.value - target) : undefined,
+      ratio: latest && Number.isFinite(target) && target > 0 ? latest.value / target : undefined,
     }
   })
 }

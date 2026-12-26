@@ -62,9 +62,9 @@ export function GlossLayer() {
       setHint(undefined)
     }
     const show = (e: MouseEvent) => {
+      clearTimeout(timer)
       if ((e.target as Element)?.closest?.('.hint-bubble')) return
       const next = wordAt(e)
-      clearTimeout(timer)
       if (e.type === 'click') setHint(next)
       else
         timer = window.setTimeout(
@@ -76,38 +76,57 @@ export function GlossLayer() {
         )
     }
     const focus = (e: FocusEvent) => {
+      clearTimeout(timer)
       const mark = e.target as HTMLElement
       if (mark?.dataset?.word) setHint({ word: mark.dataset.word, rect: mark.getBoundingClientRect() })
       else clear()
     }
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') clear()
+      if (e.key !== 'Escape') return
+      if (topDialog()?.querySelector('.hint-bubble')) e.preventDefault()
+      clear()
     }
+    const scroll = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest('.hint-bubble')) return
+      clear()
+    }
+    window.addEventListener('resize', clear)
+    window.addEventListener('hashchange', clear)
     document.addEventListener('mousemove', show)
     document.addEventListener('click', show, true)
     document.addEventListener('focusin', focus)
-    document.addEventListener('scroll', clear, true)
+    document.addEventListener('scroll', scroll, true)
     document.addEventListener('keydown', esc)
     return () => {
       clear()
       document.removeEventListener('mousemove', show)
       document.removeEventListener('click', show, true)
       document.removeEventListener('focusin', focus)
-      document.removeEventListener('scroll', clear, true)
+      document.removeEventListener('scroll', scroll, true)
+      window.removeEventListener('resize', clear)
+      window.removeEventListener('hashchange', clear)
       document.removeEventListener('keydown', esc)
     }
   }, [])
   if (!hint) return null
   const { word, rect } = hint
   const width = Math.min(innerWidth - 24, 300)
-  const top =
-    rect.bottom + 156 < innerHeight ? { top: rect.bottom + 8 } : { bottom: innerHeight - rect.top + 8 }
+  const below = innerHeight - rect.bottom - 20
+  const above = rect.top - 20
+  const down = below >= 180 || below >= above
+  const top = down ? { top: rect.bottom + 8 } : { bottom: innerHeight - rect.top + 8 }
+  const maxHeight = Math.max(0, down ? below : above)
   const root = topDialog() ?? document.body
   return createPortal(
     <aside
       className="hint-bubble"
       role="tooltip"
-      style={{ ...top, width, left: clamp(rect.x + rect.width / 2 - width / 2, 12, innerWidth - width - 12) }}
+      style={{
+        ...top,
+        width,
+        maxHeight,
+        left: clamp(rect.x + rect.width / 2 - width / 2, 12, innerWidth - width - 12),
+      }}
       onClick={() => setHint(undefined)}
     >
       <strong>{word}</strong>
