@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './validation'
 import { id, label, dayTypes, joints, phases, ProgramSchema } from './catalog'
 
 export const isoDate = z.iso

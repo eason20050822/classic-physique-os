@@ -6,6 +6,8 @@ test('manifest, icons, app scope and worker survive a cold hash link under a rep
 }) => {
   const base = new URL(baseURL!)
   await visit(page, 'nutrition/rice')
+  const policy = page.locator('meta[http-equiv="Content-Security-Policy"]')
+  await expect(policy).toHaveAttribute('content', /script-src 'self'/)
   await expect(page.getByRole('dialog')).toContainText('长粒白米')
   await page.reload()
   await ready(page)
@@ -54,6 +56,36 @@ test('manifest, icons, app scope and worker survive a cold hash link under a rep
     'icon-512.png',
   ])
     expect(details.urls).toContain(new URL(path, base).href)
+})
+test('offline check identifies and repairs a missing local image without touching the diary', async ({
+  page,
+  context,
+}) => {
+  await visit(page, 'settings/options')
+  const main = page.getByRole('main')
+  await expect(main).toContainText('离线就绪', { timeout: 50000 })
+  const deleted = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready
+    const name = (await caches.keys()).find((k) => k.startsWith('forma@' + registration.scope + '@'))
+    if (!name) return false
+    return (await caches.open(name)).delete(new URL('images/poses.webp', registration.scope))
+  })
+  expect(deleted).toBe(true)
+  await page.reload()
+  await ready(page)
+  await expect(main).toContainText('还缺 1 项离线内容')
+  await main.getByRole('button', { name: '补齐缓存' }).click()
+  await expect(main).toContainText('离线就绪')
+  await context.setOffline(true)
+  try {
+    const code = await page.evaluate(async () => {
+      const res = await fetch('./images/poses.webp')
+      return [res.status, res.headers.get('Content-Type')?.split(';')[0]]
+    })
+    expect(code).toEqual([200, 'image/webp'])
+  } finally {
+    await context.setOffline(false)
+  }
 })
 test('a worker-controlled offline reload reaches an unvisited feature and stores a real log', async ({
   page,

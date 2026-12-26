@@ -6,7 +6,7 @@ const assets = (await readdir('dist', { recursive: true, withFileTypes: true }))
 const names = assets
   .map((a) => (a.parentPath + '/' + a.name).replaceAll('\\', '/').replace(/^dist\//, './'))
   .sort()
-const hash = createHash('sha256')
+const hash = createHash('sha256').update(await readFile(new URL(import.meta.url)))
 for (const name of names) hash.update(name).update(await readFile('dist/' + name))
 const key = 'forma-' + hash.digest('hex').slice(0, 16)
 await writeFile(
@@ -15,7 +15,20 @@ await writeFile(
 const PREFIX='forma@'+self.registration.scope+'@'
 const CACHE=PREFIX+${JSON.stringify(key)}
 const files=${JSON.stringify(names)}
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(files))))
+const fetchFiles=(cache,paths)=>cache.addAll(paths.map(path=>new Request(new URL(path,self.registration.scope),{
+  cache:path.startsWith('./assets/')?'default':'reload'
+})))
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>fetchFiles(c,files))))
+self.addEventListener('message',e=>{
+  if(!e.ports[0]||!['forma:status','forma:repair'].includes(e.data))return
+  e.waitUntil((async()=>{
+    const cache=await caches.open(CACHE)
+    const present=new Set((await cache.keys()).map(req=>req.url))
+    const missing=files.filter(path=>!present.has(new URL(path,self.registration.scope).href))
+    if(e.data==='forma:repair'&&missing.length)await fetchFiles(cache,missing)
+    e.ports[0].postMessage({total:files.length,missing:e.data==='forma:repair'?0:missing.length})
+  })().catch(()=>e.ports[0].postMessage({error:true})))
+})
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const names=await caches.keys()
   await Promise.all(names.filter(n=>n.startsWith(PREFIX)&&n!==CACHE).map(n=>caches.delete(n)))

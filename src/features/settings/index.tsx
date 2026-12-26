@@ -27,6 +27,7 @@ import {
 } from '@/state'
 import { openChat } from '@/state/overlays'
 import { useInstall, install } from '@/shell/install'
+import { useOffline, refreshOffline } from '@/shell/offline'
 import { ProfileFields, asStarter, startingValues } from '@/shell/ProfileFields'
 import { startProfile } from '@/lib/onboarding'
 import { scheduleProgram } from '@/lib/schedule'
@@ -181,6 +182,7 @@ function Identity() {
 function Preferences() {
   const { pro } = useApp(),
     pwa = useInstall()
+  const offline = useOffline()
   return (
     <div className="stack">
       <Card>
@@ -208,11 +210,23 @@ function Preferences() {
       <Card>
         <Title icon={<MonitorSmartphone size={20} />}>安装与离线</Title>
         <div className="stack">
-          <p>
-            {pwa === 'installed'
-              ? '已在独立应用窗口运行。'
-              : '首次联网打开后，等所有页面、图集和词典缓存完成，即可在断网时记录。'}
+          <p role="status" className={offline.state === 'ready' ? 'positive' : undefined}>
+            {offline.text}
           </p>
+          {offline.state !== 'unavailable' && offline.state !== 'waiting' && (
+            <Button
+              variant="outline"
+              disabled={offline.state === 'loading'}
+              onClick={() => void refreshOffline()}
+            >
+              {offline.state === 'incomplete'
+                ? '补齐缓存'
+                : offline.state === 'failed'
+                  ? '重试缓存'
+                  : '检查更新'}
+            </Button>
+          )}
+          {pwa === 'installed' && <small>已在独立应用窗口运行。</small>}
           {pwa === 'installable' ? (
             <Button onClick={() => void install()}>
               <Download />
@@ -293,6 +307,9 @@ function SettingsPage({ initial }: { initial: Tab }) {
             <Title icon={<ShieldCheck size={20} />}>数据与隐私</Title>
             <div className="stack">
               <p className="meta">记录默认存在此设备。清理浏览器或换手机前，请先导出一份带照片的备份。</p>
+              <p className="meta">
+                本机档案与备份没有单独加密。共享设备上请使用独立的浏览器用户，妥善保管导出文件。
+              </p>
               <p className="meta">
                 同步只连接你选定的 Supabase 项目。AI 问答默认关闭，开启后可逐次选择发送范围。
               </p>

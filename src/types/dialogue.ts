@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './validation'
 import { muscles, phases } from './catalog'
 
 export const Providers = z.enum(['openai', 'gemini'])

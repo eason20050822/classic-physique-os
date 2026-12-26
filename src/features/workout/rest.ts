@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '@/types/validation'
 
 const TimerSchema = z.strictObject({
   setId: z.string().max(64),

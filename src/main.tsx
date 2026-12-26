@@ -5,6 +5,7 @@ import { lib, demo } from '@/data'
 import { initialize, notify } from '@/state'
 import { pref } from '@/state/persistence'
 import { setupInstall } from './shell/install'
+import { prepareOffline } from './shell/offline'
 
 const root = createRoot(document.getElementById('root')!)
 async function boot() {
@@ -16,23 +17,7 @@ async function boot() {
       .then((m) => m.restoreCloud())
       .catch(() => notify('云同步暂时不可用，可在设置里重试。', 'gold'))
   }
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    try {
-      const registration = await navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', {
-        scope: './',
-        updateViaCache: 'none',
-      })
-      registration.addEventListener('updatefound', () => {
-        const worker = registration.installing
-        worker?.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller)
-            notify('已下载新版，关闭所有 FORMA 页面再打开即可使用。', 'blue')
-        })
-      })
-    } catch {
-      notify('离线缓存未启用，在线使用不受影响。', 'gold')
-    }
-  }
+  void prepareOffline()
 }
 void boot().catch(() => {
   root.render(
