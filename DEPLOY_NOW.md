@@ -15,12 +15,25 @@ gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 
 [GitHub 自定义 Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)和[站点 API](https://docs.github.com/en/rest/pages/pages)说明了构建与发布权限。若账号或组织策略禁用 Pages，先由项目管理员恢复权限。
 
+如果 `git push` 报本机代理连接失败，先确认直连符合你的网络设置。可单次使用 `git -c http.proxy= -c http.https://github.com.proxy= push origin main`。这条命令只改变当前进程的连接设置。初次开站若在 `configure-pages` 步骤失败，检查 Pages 来源已为 GitHub Actions 后，在 Actions 页面重新运行失败的任务。
+
 ## 验收
 
 - 在 Node.js 24 下执行 `npm ci`、`npx playwright install --only-shell chromium`、`npm run check`、`npm run e2e`、`npm run verify:upgrade`。本地测试使用独立端口和严格的仓库子路径，不存在的文件返回 404。
 - 工作流的 Publish 步骤成功后，执行 `npm run probe -- https://eason20050822.github.io/classic-physique-os/`，检查 HTTPS、资源类型、清单、图标、作用域和整批文件的内容哈希。需要核对目标提交时，在命令末尾追加该次构建日志 `Offline cache` 后的 `forma-` 版本号。流水线的 `Verify the public release` 通过[任务输出](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/pass-job-outputs)自动比对本次构建，遇到[缓存传播延迟](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)会重试。若只有校验超时，可稍后重跑该任务。
 - 离线安装及缺失资源补齐均使用[请求完整性校验](https://developer.mozilla.org/en-US/docs/Web/API/RequestInit#integrity)。即使 HTTP 为 200，内容与本次发布不符也会拒绝更新。待资源齐备，可在「个人设置 → 使用偏好」中重新检查更新。
 - 打开[动作深链](https://eason20050822.github.io/classic-physique-os/#/exercises/lat-01)并刷新，在「个人设置 → 使用偏好」确认离线就绪。版本更新后关闭所有 FORMA 标签再重新打开。
+- 在已安装 Chromium 的本地目录，可以用以下 PowerShell 命令检查已部署页面。测试在隔离的浏览器配置中写入虚构记录。退出后恢复环境变量，后续测试默认继续使用本地预览。
+
+```powershell
+$oldUrl = $env:FORMA_URL
+try {
+    $env:FORMA_URL = 'https://eason20050822.github.io/classic-physique-os/'
+    npm run e2e -- e2e/pwa.spec.ts e2e/desktop.spec.ts:71 e2e/mobile.spec.ts:85 e2e/flows.spec.ts
+} finally {
+    $env:FORMA_URL = $oldUrl
+}
+```
 
 ## 换域名
 

@@ -1,4 +1,5 @@
 import { test, expect, visit, noOverflow, ready } from './fixture'
+import { routes, type Route } from '../src/types/system'
 test('manifest, icons, app scope and worker survive a cold hash link under a repository path', async ({
   page,
   baseURL,
@@ -83,6 +84,53 @@ test('offline check identifies and repairs a missing local image without touchin
       return [res.status, res.headers.get('Content-Type')?.split(';')[0]]
     })
     expect(code).toEqual([200, 'image/webp'])
+  } finally {
+    await context.setOffline(false)
+  }
+})
+
+test('every route and an exercise deep link survive a full offline navigation from a clean installation', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const titles: Record<Route, string> = {
+    dashboard: '训练总览',
+    physique: '形体追踪',
+    checkin: '形体对比',
+    workout: '训练记录',
+    programs: '训练计划',
+    nutrition: '饮食管理',
+    peak: '巅峰与造型',
+    recovery: '恢复监测',
+    health: '健康指标',
+    coach: '教练周报',
+    exercises: '动作库',
+    equipment: '器械库',
+    settings: '个人设置',
+    sources: '术语与依据',
+  }
+  await visit(page, 'exercises/lat-01')
+  await expect(page.getByRole('main')).toContainText('正握高位下拉')
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 45000 })
+    .toBe(true)
+  await context.setOffline(true)
+  try {
+    await page.reload()
+    await ready(page)
+    await expect(page).toHaveURL(new URL('#/exercises/lat-01', baseURL).href)
+    await expect(page.getByRole('main')).toContainText('正握高位下拉')
+    for (const route of routes) {
+      await test.step(titles[route], async () => {
+        // Start a new document so preloaded modules in memory cannot hide a missing file.
+        await page.goto('about:blank')
+        await visit(page, route)
+        await expect(page).toHaveURL(new URL('#/' + route, baseURL).href)
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(titles[route])
+        await noOverflow(page)
+      })
+    }
   } finally {
     await context.setOffline(false)
   }

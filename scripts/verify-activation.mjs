@@ -46,8 +46,18 @@ export async function verifyActivation(browser) {
     const observer = await context.newPage()
     await observer.goto(root + '/observer')
     const p = await context.newPage()
+    // Hold only the worker installation. A hard navigation while a document
+    // font is still downloading otherwise cancels that unrelated request.
+    async function verifyPage() {
+      await expect(p.getByRole('dialog')).toContainText('长粒白米')
+      const failed = await p.evaluate(async () => {
+        await document.fonts.ready
+        return [...document.fonts].filter((face) => face.status === 'error').map((face) => face.family)
+      })
+      assert.deepEqual(failed, [])
+    }
     await p.goto(scope + '#/nutrition/rice', { waitUntil: 'domcontentloaded' })
-    await expect(p.getByRole('dialog')).toContainText('长粒白米')
+    await verifyPage()
     await Promise.race([
       assetRequested.promise,
       new Promise((_, reject) => {
@@ -68,13 +78,13 @@ export async function verifyActivation(browser) {
     }
     await Promise.all([complete(), p.reload()])
     assert.equal(visits, 2)
-    await expect(p.getByRole('dialog')).toContainText('长粒白米')
+    await verifyPage()
     await p.waitForFunction((url) => navigator.serviceWorker.controller?.scriptURL === url, scope + 'sw.js', {
       timeout: 10000,
     })
     await context.setOffline(true)
     await p.reload()
-    await expect(p.getByRole('dialog')).toContainText('长粒白米')
+    await verifyPage()
     assert.deepEqual(faults, [])
     console.log('PASS: a page refreshed during first activation becomes controlled and reloads offline.')
   } finally {
