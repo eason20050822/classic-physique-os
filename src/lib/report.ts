@@ -152,7 +152,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
   for (const key of ['fast', 'protect', 'plateau', 'diet', 'excess', 'low']) {
     const advice = b.alerts.find((a) => a.key === key)
     if (!advice || b.pause || ((key === 'plateau' || key === 'low') && (b.deload || flags.length))) continue
-    add(key, advice.simple, advice.science, key === 'plateau' ? 'nutrition' : (advice.to ?? 'coach'))
+    add(key, advice.simple, advice.science, advice.to ?? 'coach')
   }
   if (b.loggedMeals < 5)
     add(

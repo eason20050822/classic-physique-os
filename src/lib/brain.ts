@@ -18,6 +18,31 @@ export function targetAt(profile: Profile, date: string, lib: Library) {
     phase,
   )
 }
+// Keep the requested adjustment and its destination together. Only one change at a time.
+function plateauAction(
+  foodOK: boolean,
+  hold: boolean,
+  steps: number | undefined,
+  change: number | undefined,
+  hasWaist: boolean,
+): Pick<Advice, 'simple' | 'to'> {
+  if (!foodOK) return { simple: '把漏记的零食、用油和饮料补齐，先连续记满一周。', to: 'nutrition' }
+  if (hold)
+    return { simple: '先记录睡眠、疲劳和关节感受，复核主项成绩，暂时别再减餐或增加有氧。', to: 'recovery' }
+  if (change === undefined || !steps)
+    return { simple: '对照计步设备，补记一周步数和腰围，先别改餐。', to: 'recovery' }
+  if (!hasWaist)
+    return { simple: '先在相同条件下量两次腰围，间隔至少 5 天。暂时维持餐量和活动。', to: 'physique' }
+  if (change < -0.1)
+    return { simple: '这周走得少了。身体允许时逐渐恢复到上周的水平，暂时不动餐量。', to: 'recovery' }
+  if (change > 0.1)
+    return { simple: '这周已经多走了不少。先维持现在的步数和餐量，7 天后复查。', to: 'recovery' }
+  if (steps < 10000) return { simple: '每天轻松多走 800 步，餐量不动，7 天后复查。', to: 'recovery' }
+  return {
+    simple: '活动量已经不低。先核对份量，营养师确认摄入充足后，可只在休息日少 15 克碳水，7 天后再评估。',
+    to: 'nutrition',
+  }
+}
 export function assess(profile: Profile, date: string, lib: Library): Brain {
   const { person } = profile,
     day = getDay(profile, date)
@@ -314,22 +339,14 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     (person.goal !== '备赛' || daysLeft > 7)
   ) {
     const foodOK = loggedMeals >= 6 && (adherence ?? 0) >= 80
-    const stable = stepCoverage && oldSteps && steps !== undefined && Math.abs(steps / oldSteps - 1) <= 0.1
-    const action = !foodOK
-      ? '把漏记的零食、用油和饮料补齐，先连续记满一周。'
-      : losingStrength || confidence !== '充足'
-        ? '先记录睡眠、疲劳和关节感受，复核主项成绩，暂时别再减餐或增加有氧。'
-        : !stepCoverage
-          ? '补记一周步数和腰围，先别改餐。'
-          : !stable
-            ? '先把日均活动恢复到上周的水平，暂时不动餐量。'
-            : (steps ?? 0) < 10000
-              ? '每天轻松多走 800 步，餐量不动，7 天后复查。'
-              : '活动量已经不低。先核对份量，营养师确认摄入充足后，可只在休息日少 15 克碳水，7 天后再评估。'
+    const enoughSteps =
+      stepCoverage && steps !== undefined && oldSteps !== undefined && oldSteps > 0 && steps > 0
+    const hold = losingStrength || confidence !== '充足'
+    const change = enoughSteps ? (steps - oldSteps) / oldSteps : undefined
     add({
       key: 'plateau',
       title: '体重趋稳，先看执行',
-      simple: action,
+      ...plateauAction(foodOK, hold, steps, change, waistDelta !== undefined),
       science:
         '7 天晨重斜率 ' +
         signed(slope, 3) +
@@ -343,9 +360,10 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
         fmt(adherence, 0) +
         '%，日均 ' +
         fmt(steps, 0) +
-        ' 步。只调整一个变量。',
+        ' 步，上周日均 ' +
+        fmt(oldSteps, 0) +
+        ' 步。两周各记录至少 4 天、步数变化在 10% 内时才视为活动稳定。只调整一个变量。',
       tone: 'gold',
-      to: 'coach',
     })
   }
   const high = volume.filter((v) => v.sets > v.mav).sort((a, b) => b.sets / b.mrv - a.sets / a.mrv)[0]

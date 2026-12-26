@@ -34,7 +34,16 @@ it('distinguishes rising activity, low steps and steady high steps before changi
   expect(plateau(p)?.simple).toMatch(/800 步/)
   for (const day of p.days.slice(-7)) day.recovery!.steps = 6200
   expect(plateau(p)?.simple).toContain('上周的水平')
+  for (const day of p.days.slice(-7)) day.recovery!.steps = 12000
+  expect(plateau(p)?.simple).toContain('已经多走')
+  expect(plateau(p)?.to).toBe('recovery')
+  expect(plateau(steady(0))?.simple).toContain('计步设备')
   expect(plateau(steady(11000))?.simple).toContain('休息日')
+  expect(plateau(steady(11000))?.to).toBe('nutrition')
+  const noWaist = steady(11000)
+  for (const day of noWaist.days) delete day.measurements
+  expect(plateau(noWaist)?.simple).toContain('量两次腰围')
+  expect(plateau(noWaist)?.to).toBe('physique')
   p.days.at(-1)!.measurements!.waist = 80
   expect(plateau(p)).toBeUndefined()
 })
