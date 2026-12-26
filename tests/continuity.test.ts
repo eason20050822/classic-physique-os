@@ -6,6 +6,7 @@ import { sessionFor } from '@/lib/training'
 import { addDays, emptyDay } from '@/lib/time'
 import { validProfile } from '@/state/persistence'
 import { mealInProgress } from '@/lib/diet'
+import { energyBalance } from '@/lib/energy'
 import { assess } from '@/lib/brain'
 import { weeklyReport } from '@/lib/report'
 import type { Food } from '@/types'
@@ -68,7 +69,18 @@ it('ignores unfinished food plans for the weekly deficit while including them in
   expect(b.intake?.carbs).toBe(40)
   expect(b.loggedMeals).toBe(1)
   expect(weeklyReport(p, demoDate, b, library).kcal).toBe(2240)
+  expect(assess(p, addDays(demoDate, 1), library).loggedMeals).toBe(1)
+  expect(energyBalance(p, today, library)).toBeUndefined()
   today.meals.push(today.menu[1])
   expect(mealInProgress(today, demoDate)).toBe(false)
   expect(assess(p, demoDate, library).loggedMeals).toBe(2)
+  expect(energyBalance(p, today, library)?.intake).toBe(357)
+  delete today.menu
+  expect(mealInProgress(today, demoDate)).toBe(true)
+  today.foodComplete = true
+  expect(mealInProgress(today, demoDate)).toBe(false)
+  expect(assess(p, addDays(demoDate, 1), library).loggedMeals).toBe(2)
+  today.foodComplete = false
+  expect(energyBalance(p, today, library)).toBeUndefined()
+  expect(assess(p, demoDate, library).loggedMeals).toBe(1)
 })

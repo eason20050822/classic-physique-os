@@ -294,6 +294,24 @@
 .mealList {
   container-type: inline-size;
 }
+.complete,
+.complete > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+.complete {
+  justify-content: space-between;
+  margin: 0 0 8px;
+  border-radius: 10px;
+  padding: 5px 6px 5px 12px;
+  background: rgb(212 183 122 / 6%);
+}
+.complete button {
+  color: var(--gold-hi);
+  padding-inline: 7px;
+}
 .mealSlot {
   border-top: 1px solid var(--line);
   padding: 10px 0;

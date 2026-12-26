@@ -22,13 +22,13 @@ const pages = Object.fromEntries(
 type Sheet = 'quick' | 'search' | 'onboard' | 'profile' | 'calendar' | 'chat' | 'more' | undefined
 type Message = { message: string; tone: Tone }
 function Toast() {
-  const [flash, show] = useState<Message>()
+  const [flash, show] = useState<Message & { origin?: HTMLDialogElement }>()
   const layer = useSyncExternalStore(subscribeDialog, topDialog)
   useEffect(() => {
     let timer = 0
     const receive = (event: Event) => {
       const item = (event as CustomEvent<Message>).detail
-      show(item)
+      show({ ...item, origin: topDialog() })
       clearTimeout(timer)
       timer = window.setTimeout(() => show(undefined), item.tone === 'red' ? 7000 : 3000)
     }
@@ -38,7 +38,7 @@ function Toast() {
       clearTimeout(timer)
     }
   }, [])
-  if (!flash) return null
+  if (!flash || (layer && layer !== flash.origin && flash.tone !== 'red')) return null
   const Icon = flash.tone === 'green' ? CheckCircle2 : AlertCircle
   return createPortal(
     <div className={'feedback tone-' + flash.tone} role={flash.tone === 'red' ? 'alert' : 'status'}>

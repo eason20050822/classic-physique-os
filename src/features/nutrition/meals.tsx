@@ -12,6 +12,7 @@ import {
 import { menus } from '@/data/menu'
 import type { Recipe } from '@/data/menu'
 import { groupedMenu, macroKeys, mealTotal } from '@/lib/mealPlan'
+import { mealInProgress } from '@/lib/diet'
 import { round, uid } from '@/lib/time'
 import { editDay, notify, useApp } from '@/state'
 import type { Library, Meal } from '@/types'
@@ -383,6 +384,21 @@ export function Meals({ edit }: { edit: OpenFood }) {
   const [decision, ask] = useState<Decision>()
   const last = Math.max(count, ...day.meals.map((m) => m.meal), ...(day.menu ?? []).map((m) => m.meal))
   const empty = !day.meals.length && !day.menu?.length
+  const unfinished = mealInProgress(day)
+  function setComplete(complete?: boolean) {
+    const saved = editDay((d) => {
+      if (complete === undefined) delete d.foodComplete
+      else d.foodComplete = complete
+    })
+    if (saved)
+      notify(
+        complete === undefined
+          ? '已恢复按餐次判断'
+          : complete
+            ? '全天摄入已计入周报'
+            : '未记完，暂不计入周报',
+      )
+  }
   const guides: Guides = { menu: recipesFor(day.menu ?? []), meals: recipesFor(day.meals, day.menu) }
   return (
     <div className={s.lab} data-empty={empty}>
@@ -408,6 +424,23 @@ export function Meals({ edit }: { edit: OpenFood }) {
         >
           分餐记录
         </Title>
+        {day.meals.length > 0 && (
+          <div className={s.complete}>
+            <span className="meta" role="status">
+              {unfinished ? '还在记录，暂不计入周报' : '全天实吃已计入周报'}
+            </span>
+            <div>
+              <Button className="small" variant="ghost" onClick={() => setComplete(unfinished)}>
+                {unfinished ? '全天已记完' : '标为未记完'}
+              </Button>
+              {day.foodComplete !== undefined && (
+                <Button className="small" variant="ghost" onClick={() => setComplete()}>
+                  恢复自动
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
         {empty ? (
           <Empty
             action={

@@ -89,6 +89,14 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
   const alertBP = (health?.sbp ?? 0) >= 180 || (health?.dbp ?? 0) >= 120
   const lowGlucose = (health?.glucose ?? 5) < 3.9
   const otherFlags = labFlags(day, person.sex).filter((f) => !f.urgent)
+  const pending = days7.flatMap((d, index) =>
+    d.date === date
+      ? []
+      : labFlags(d, person.sex)
+          .filter((flag) => !days7.slice(index + 1).some((later) => later.health?.[flag.key] !== undefined))
+          .map((flag) => d.date + ' ' + markers[flag.key].name),
+  )
+  const reviewHealth = otherFlags.length > 0 || pending.length > 0
   const redFlag = alertBP || lowGlucose
   const look = day.peak ? assessLook(day.peak, day.weight, previousMorning(profile.days, date)) : undefined
   const stageReview = look?.title === '先查安全'
@@ -151,7 +159,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
             ? '轻练保状态'
             : soreJoints.length
               ? '绕开不适部位'
-              : readiness >= 88 && person.years >= 1 && !otherFlags.length && !rapid
+              : readiness >= 88 && person.years >= 1 && !reviewHealth && !rapid && (strength ?? 0) >= -5
                 ? '可尝试进阶'
                 : '正常按表练'
   const swaps =
@@ -192,15 +200,19 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       tone: 'red',
       to: 'peak',
     })
-  if (otherFlags.length)
+  if (reviewHealth)
     add({
       key: 'lab-review',
       title: '复核健康记录',
-      simple:
-        '今天的' +
-        otherFlags.map((f) => markers[f.key].name).join('、') +
-        '值得复核。请先确认单位、采样条件和报告区间，持续异常请咨询医护。',
-      science: otherFlags.map((f) => markers[f.key].name + ' ' + f.message).join(' '),
+      simple: otherFlags.length
+        ? '今天的' +
+          otherFlags.map((f) => markers[f.key].name).join('、') +
+          '值得复核。请先确认单位、采样条件和报告区间，持续异常请咨询医护。'
+        : '近 7 天有异常读数还没更新。先核对报告和复测情况，与医护确认后再增加训练负荷。',
+      science: [
+        ...otherFlags.map((f) => markers[f.key].name + ' ' + f.message),
+        ...(pending.length ? ['本周尚无后续记录的项目有 ' + pending.join('、') + '。'] : []),
+      ].join(' '),
       tone: 'gold',
       to: 'health',
     })
@@ -258,6 +270,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       tone: 'gold',
       to: 'nutrition',
     })
+  const losingStrength = (strength ?? 0) < -5 || (rirDelta ?? 0) < -1
   if (earlyDrop)
     add({
       key: 'fast',
@@ -277,29 +290,42 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
   else if (rapid)
     add({
       key: 'fast',
-      title: '本周体重降得偏快',
-      simple: '先别加有氧或减餐。恢复平时的饮水和餐量，连续看 3 天晨重和训练表现。',
+      title: losingStrength ? '体重降得快，训练也更吃力' : '本周体重降得偏快',
+      simple: losingStrength
+        ? '先别减餐或加有氧。恢复规律进食和睡眠，连续看 3 天晨重，再对照同一动作的成绩。短期变化还不能说明掉了肌肉。'
+        : '先别加有氧或减餐。恢复平时的饮水和餐量，连续看 3 天晨重和训练表现。',
       science:
         '两周均重变化 ' +
         signed(rate, 2) +
         '%，同动作力量变化 ' +
         signed(strength) +
-        '%。超过每周 1% 时应留意瘦体重风险，也可能是水分和糖原波动。',
+        '%，RIR 变化 ' +
+        signed(rirDelta) +
+        '。超过每周 1% 时应留意瘦体重风险，也可能是水分和糖原波动。',
       tone: 'gold',
       to: 'nutrition',
     })
-  if (plateau && !target.protected && !deload && !soreJoints.length && !otherFlags.length && daysLeft > 7) {
+  if (
+    plateau &&
+    !target.protected &&
+    !deload &&
+    !soreJoints.length &&
+    !reviewHealth &&
+    (person.goal !== '备赛' || daysLeft > 7)
+  ) {
     const foodOK = loggedMeals >= 6 && (adherence ?? 0) >= 80
     const stable = stepCoverage && oldSteps && steps !== undefined && Math.abs(steps / oldSteps - 1) <= 0.1
     const action = !foodOK
       ? '把漏记的零食、用油和饮料补齐，先连续记满一周。'
-      : !stepCoverage
-        ? '补记一周步数和腰围，先别改餐。'
-        : !stable
-          ? '先把日均活动恢复到上周的水平，暂时不动餐量。'
-          : (steps ?? 0) < 10000
-            ? '每天轻松多走 800 步，餐量不动，7 天后复查。'
-            : '活动量已经不低。先核对份量，营养师确认摄入充足后，可只在休息日少 15 克碳水，7 天后再评估。'
+      : losingStrength || confidence !== '充足'
+        ? '先记录睡眠、疲劳和关节感受，复核主项成绩，暂时别再减餐或增加有氧。'
+        : !stepCoverage
+          ? '补记一周步数和腰围，先别改餐。'
+          : !stable
+            ? '先把日均活动恢复到上周的水平，暂时不动餐量。'
+            : (steps ?? 0) < 10000
+              ? '每天轻松多走 800 步，餐量不动，7 天后复查。'
+              : '活动量已经不低。先核对份量，营养师确认摄入充足后，可只在休息日少 15 克碳水，7 天后再评估。'
     add({
       key: 'plateau',
       title: '体重趋稳，先看执行',
@@ -365,7 +391,8 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     !deload &&
     !soreJoints.length &&
     phase !== '巅峰周' &&
-    !otherFlags.length &&
+    !reviewHealth &&
+    !losingStrength &&
     !rapid
   ) {
     const suggested =
@@ -375,7 +402,11 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       add({
         key: 'low',
         title: low.muscle + '本周练得少',
-        simple: '核对有没有漏记。确认恢复好后，下次做' + suggested.name + '可先补 1 组，留 2～3 次余力。',
+        simple:
+          '核对有没有漏记。确认恢复好后，下次做' +
+          suggested.name +
+          '可先补 1 组，留 2～3 次余力。' +
+          suggested.simple,
         science:
           low.muscle +
           '近 7 日直接工作组 ' +

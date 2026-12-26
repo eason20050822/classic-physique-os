@@ -48,7 +48,11 @@ html {
 .feedback > svg {
   color: var(--accent);
 }
+.feedback.tone-green {
+  pointer-events: none;
+}
 .feedback button {
+  pointer-events: auto;
   display: grid;
   place-items: center;
   width: 32px;

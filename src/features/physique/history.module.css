@@ -1,0 +1,193 @@
+.card {
+  container-type: inline-size;
+}
+.card :global(.block-title) {
+  margin-bottom: 12px;
+}
+.card select.choose {
+  width: auto;
+  max-width: 100%;
+  font-size: 0.875rem;
+  height: 42px;
+}
+.options,
+.values,
+.values span,
+.controls,
+.step {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.options {
+  gap: 7px;
+  justify-content: space-between;
+}
+.values {
+  margin-top: 14px;
+  color: var(--muted);
+  gap: 3px 16px;
+  font-size: 0.8125rem;
+}
+.values span {
+  column-gap: 5px;
+}
+.values span b {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text);
+}
+.values i {
+  width: 14px;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--gold);
+}
+.mean i {
+  background: var(--blue);
+}
+.chart {
+  position: relative;
+  margin: 22px 20px 40px 49px;
+  height: clamp(148px, 29cqw, 196px);
+}
+.plot,
+.axes,
+.trace,
+.trace svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot {
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.plot:focus-visible {
+  outline-offset: 7px;
+}
+.axes {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.axes > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-top: 1px dashed #393b3e;
+}
+.axes > span > span {
+  position: absolute;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+.dates {
+  position: absolute;
+  top: calc(100% + 9px);
+  width: 100%;
+}
+.dates > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.trace,
+.cursor {
+  pointer-events: none;
+}
+.trace i,
+.cursor i {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+}
+.cursor {
+  position: absolute;
+  height: 100%;
+  border-left: 1px dashed #e6c27f90;
+}
+.cursor i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px currentColor;
+  left: -0.5px;
+}
+.controls {
+  justify-content: space-between;
+  gap: 6px;
+}
+.controls p {
+  flex: 1 1 auto;
+}
+.step {
+  gap: 2px;
+}
+.step :global(.btn.square) {
+  background: var(--surface);
+}
+.step :global(.btn.square):hover {
+  color: var(--gold);
+}
+.card > p {
+  margin-top: 10px;
+}
+@container (max-width: 464px) {
+  .values {
+    column-gap: 10px;
+  }
+  .values span {
+    line-height: 1.5;
+  }
+  .values span:first-child {
+    flex-basis: 100%;
+  }
+  .options :global(.segments) button {
+    padding-inline: 9px;
+  }
+  .chart {
+    margin-left: 44px;
+  }
+  .controls p {
+    order: 3;
+    flex-basis: 100%;
+  }
+}
+@container (max-width: 352px) {
+  .minor {
+    display: none;
+  }
+  .options :global(.segments) {
+    width: 100%;
+  }
+  .options :global(.segments) button {
+    min-height: 38px;
+  }
+  .values {
+    gap: 4px 8px;
+  }
+  .values i {
+    width: 10px;
+  }
+  .controls :global(.btn.small) {
+    min-height: 40px;
+  }
+  .card select.choose {
+    max-width: 53%;
+  }
+}
+@container (max-width: 284px) {
+  .card :global(.block-title h2) svg {
+    display: none;
+  }
+  .values {
+    flex-direction: column;
+    align-items: start;
+  }
+}

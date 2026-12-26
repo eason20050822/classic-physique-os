@@ -17,10 +17,14 @@ export function mealMacros(item: Meal, f: Food): Intake {
   const values = Object.fromEntries(nutrients.map((k) => [k, f[k] * ratio])) as Macros
   return { ...values, kcal: energy(values) }
 }
-export function mealInProgress(day: Day, asOf: string) {
-  if (day.date !== asOf || !day.menu?.length || !day.meals.length) return false
+export function mealInProgress(day: Day, asOf = day.date) {
+  if (day.date > asOf) return true
+  if (!day.meals.length) return false
+  if (day.foodComplete !== undefined) return !day.foodComplete
   const logged = new Set(day.meals.map((m) => m.meal))
-  return day.menu.some((m) => !logged.has(m.meal))
+  // Midnight must not turn a partial diary into a very low-calorie day.
+  if (day.menu?.length && day.menu.some((m) => !logged.has(m.meal))) return true
+  return logged.size < (day.mealCount ?? (day.menu?.length ? 2 : 5))
 }
 export function intakeFor(day: Day, lib: Library): Intake | undefined {
   if (day.meals.length)

@@ -74,7 +74,7 @@ export function BodyOptions({ data, onChange }: { data: Draft; onChange: (patch:
         ))}
       </div>
       <p className="meta">
-        找一张外观接近的图，先用区间里的代表值建档。肌肉量、姿势和光线都会影响判断，图示未经测量校准。
+        找一张外观接近的图，先用区间里的代表值记录。肌肉量、姿势和光线都会影响判断，图示未经测量校准。
       </p>
       <Button
         className="small"

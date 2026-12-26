@@ -158,7 +158,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
     add(
       'food',
       '挑两个训练日和一个休息日，完整记录三餐、加餐、用油与饮料。',
-      '有 ' + b.loggedMeals + ' 天可用于比较。今天还有计划餐未记时，暂不计入周均，减少估算偏差。',
+      '有 ' + b.loggedMeals + ' 天可用于比较。未记完的日期暂不计入周均，可在分餐记录里确认全天已记完。',
       'nutrition',
     )
   if (!b.pause && !b.deload && trainingDays < Math.min(2, profile.person.frequency))

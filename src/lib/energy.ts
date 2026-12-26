@@ -1,11 +1,11 @@
 import type { Day, Library, Profile } from '@/types'
 import { lastWeight } from './time'
-import { intakeFor, targetsFor } from './diet'
+import { intakeFor, mealInProgress, targetsFor } from './diet'
 import { sessionFor } from './training'
 export function energyBalance(profile: Profile, d: Day, lib: Library) {
   const food = intakeFor(d, lib),
     recovery = d.recovery
-  if (!food) return
+  if (!food || mealInProgress(d)) return
   const kg = lastWeight(profile, d.date)
   const target = targetsFor(
     profile.person,

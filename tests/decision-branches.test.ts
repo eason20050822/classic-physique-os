@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
-import { profile, lib } from './support/fixture'
+import { profile, lib, item } from './support/fixture'
 import { demoDate } from '@/data/registry'
 import { assess, targetAt } from '@/lib/brain'
-import { programFor } from '@/lib/training'
+import { programFor, prescription } from '@/lib/training'
 import { addDays, emptyDay } from '@/lib/time'
 import type { Profile } from '@/types'
 function steady(steps: number, weightChange = 0) {
@@ -79,4 +79,32 @@ it('protects a novice from picking an advanced six-day split based on availabili
   expect(programFor({ frequency: 7, years: 0.8, goal: '备赛' })).toBe('upper-lower')
   expect(programFor({ frequency: 6, years: 5, goal: '备赛' })).toBe('classic-six')
   expect(programFor({ frequency: 6, years: 4, goal: '塑形' })).toBe('arnold')
+})
+it('keeps the diet review available after a non-contest cut crosses the suggested horizon', () => {
+  const p = steady(8200)
+  p.person.goal = '刷脂'
+  p.person.show = addDays(demoDate, -1)
+  expect(plateau(p)?.simple).toContain('800 步')
+  delete p.days.at(-1)!.recovery
+  expect(plateau(p)?.simple).toContain('暂时别再减餐')
+})
+it('alerts on unresolved health readings and clears the hold after a new comparable reading', () => {
+  const p = steady(8500)
+  p.days.at(-2)!.sets = [{ ...profile.days[0].sets[0] }]
+  p.days.at(-3)!.health = { glucose: 7 }
+  p.days.at(-1)!.health = { sbp: 120 }
+  const brain = assess(p, demoDate, lib)
+  expect(brain.alerts.some((a) => a.key === 'lab-review')).toBe(true)
+  expect(plateau(p)).toBeUndefined()
+  expect(prescription(item, p, demoDate, lib, brain).title).toBe('本次不加量')
+  p.days.at(-1)!.health!.glucose = 5
+  expect(assess(p, demoDate, lib).alerts.some((a) => a.key === 'lab-review')).toBe(false)
+})
+it('cross-checks a drop in matching lifts with a steep weight trend before suggesting progress', () => {
+  const p = steady(8200, -0.2)
+  p.days.at(-2)!.sets = [{ ...profile.days[0].sets[0] }]
+  p.days.at(-9)!.sets = [{ ...profile.days[0].sets[0], kg: 60 }]
+  const brain = assess(p, demoDate, lib)
+  expect(brain.alerts.find((x) => x.key === 'fast')?.title).toContain('更吃力')
+  expect(prescription(item, p, demoDate, lib, brain).simple).not.toContain('多做')
 })

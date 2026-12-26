@@ -257,15 +257,20 @@ export function prescription(
     p = previous && top(previous.sets)
   const decline = p && (guide.isAssisted ? p.kg <= t.kg : p.kg >= t.kg) && p.reps > t.reps && t.rir <= p.rir
   const hard = t.rir < item.rir || t.reps < item.minReps
+  const hold =
+    brain.alerts.some((a) => ['lab-review', 'fast'].includes(a.key)) ||
+    brain.soreJoints.length > 0 ||
+    volume.sets > volume.mav ||
+    brain.readiness < 70 ||
+    brain.confidence === '待记录' ||
+    (brain.strength ?? 0) < -5 ||
+    (brain.rirDelta ?? 0) < -1
   const ready =
     !hard &&
+    !hold &&
     last.sets.length >= item.sets &&
     last.sets.every((s) => s.reps >= item.maxReps && s.rir >= Math.max(item.rir, 1)) &&
-    volume.sets <= volume.mav &&
-    brain.readiness >= 70 &&
-    brain.confidence === '充足' &&
-    !brain.alerts.some((a) => ['lab-review', 'fast'].includes(a.key)) &&
-    !brain.soreJoints.length
+    brain.confidence === '充足'
   const step = clamp(Math.floor(t.kg * 0.04 * 4) / 4, 0.25, 2.5)
   const canLoad =
     loadGuide(ex).estimate && t.kg >= 5 && ex.kind !== '自重' && !['assisted', 'band'].includes(ex.equipment)
@@ -286,7 +291,26 @@ export function prescription(
     ' 组，MAV 上沿约 ' +
     volume.mav +
     ' 组。' +
-    (ready ? '所有正式组达到次数上限，仍留有余力。' : '先满足目标次数和余力，再尝试进阶。')
+    (hold
+      ? '战备 ' +
+        brain.readiness +
+        ' 分，恢复记录' +
+        brain.confidence +
+        '。近期力量、周容量与健康提示优先于本次进阶。'
+      : ready
+        ? '所有正式组达到次数上限，仍留有余力。'
+        : '先满足目标次数和余力，再尝试进阶。')
+  if (hold)
+    return {
+      ...base,
+      title: '本次不加量',
+      tone: 'gold',
+      science,
+      simple:
+        brain.confidence === '待记录'
+          ? '先记睡眠、疲劳和哪里不舒服。今天不追重量和次数。'
+          : '先核对今日提醒。状态允许时用轻松的重量做稳动作，至少留 3 次余力，不加组或追次数。',
+    }
   return {
     ...base,
     title: hard || decline ? '稳住动作' : ready ? '尝试进阶' : '累积次数',

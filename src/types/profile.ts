@@ -153,6 +153,7 @@ export const DaySchema = z
     menu: z.array(MealSchema).max(200).optional(),
     macros: MacroSchema.optional(),
     mealCount: z.union([z.literal(5), z.literal(6)]).optional(),
+    foodComplete: z.boolean().optional(),
     water: range(0, 20).optional(),
     recovery: RecoverySchema.optional(),
     checkIn: CheckInSchema.optional(),

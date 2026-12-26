@@ -171,6 +171,7 @@ export function editDay(update: (draft: Day) => void, date = state.date) {
       peakWater = day.peak?.water,
       peakMinutes = day.peak?.cardio
     update(day)
+    if (!day.meals.length) delete day.foodComplete
     if (day.peak) {
       if (day.water !== water) day.peak.water = day.water
       else if (day.peak.water !== peakWater) day.water = day.peak.water
