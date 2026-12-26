@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { lib, profile } from './support/fixture'
 import { peakCalendar, phaseAt } from '@/lib/stage'
 import { assess, targetAt } from '@/lib/brain'
+import { taperItems } from '@/lib/training'
 import { coachSummary } from '@/lib/summary'
 import { ChatRequestSchema } from '@/types/dialogue'
 import { dictionary, regex, canonical } from '@/data/dictionary'
@@ -25,6 +26,21 @@ const rehearsal = {
     },
   ],
 }
+it('allocates the planned stage total symmetrically without a second dose reduction', () => {
+  const main = Array.from({ length: 5 }, (_, i) => ({
+    exerciseId: 'ex-' + i,
+    sets: i === 4 ? 2 : 3,
+    rir: 1,
+    minReps: 8,
+    maxReps: 10,
+    rest: 90,
+  }))
+  expect(taperItems(main, 15).map((e) => e.sets)).toEqual([1, 1])
+  expect(taperItems(main, 60).map((e) => e.sets)).toEqual([2, 2, 2, 1, 1])
+  expect(taperItems(main, 0)).toEqual([])
+  expect(main[0].sets).toBe(3)
+  expect(taperItems(main, 60).every((e) => e.rir >= 3)).toBe(true)
+})
 it('aligns the contest calendar, training rest and the nutrition budget', () => {
   const date = addDays(show, -1)
   const target = targetAt(profile, date, rehearsal)

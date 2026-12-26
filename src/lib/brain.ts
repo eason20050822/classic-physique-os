@@ -340,8 +340,24 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       to: 'programs',
     })
   const trained = days7.filter((d) => d.sets.some((s) => !s.warmup)).length
+  // Forecast only for timing the "add work" prompt. Weekly totals always use
+  // completed working sets. Don't remind someone to add sets mid-session.
+  const leftFor = (muscle: string) =>
+    dayType === '休息'
+      ? 0
+      : session.items
+          .filter((i) => lib.exercise[i.exerciseId]?.muscle === muscle && i.rir <= 4)
+          .reduce(
+            (n, i) =>
+              n +
+              Math.max(0, i.sets - day.sets.filter((s) => s.exerciseId === i.exerciseId && !s.warmup).length),
+            0,
+          )
   const low = volume
-    .filter((v) => v.sets < v.mev && ['胸', '背阔', '股四头', '中束', '腘绳'].includes(v.muscle))
+    .filter(
+      (v) =>
+        v.sets + leftFor(v.muscle) < v.mev && ['胸', '背阔', '股四头', '中束', '腘绳'].includes(v.muscle),
+    )
     .sort((a, b) => a.sets / a.mev - b.sets / b.mev)[0]
   if (
     low &&
@@ -364,7 +380,9 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
           low.muscle +
           '近 7 日直接工作组 ' +
           low.sets +
-          '，低于起始 MEV 参考 ' +
+          '，今天计划内还剩 ' +
+          leftFor(low.muscle) +
+          ' 组，合计仍低于起始 MEV 参考 ' +
           low.mev +
           '。复合动作的间接刺激未重复计入。',
         tone: 'blue',

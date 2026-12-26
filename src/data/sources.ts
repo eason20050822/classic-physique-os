@@ -19,9 +19,13 @@ export function citation(href: string) {
   return { name, label, doi, pmid, domain, href }
 }
 export function foodSource(id: number) {
-  return 'https://fdc.nal.usda.gov/food-details/' + id + '/nutrients'
+  const url = new URL('https://fdc.nal.usda.gov/food-search/')
+  url.searchParams.set('query', String(id))
+  url.searchParams.set('type', 'SR Legacy')
+  return url.href
 }
 export const modulesCN: Record<string, string> = {
+  'demo-prep-16w': '模拟赛季与检测参考',
   'exercises/press': '胸部推举',
   'exercises/fly': '胸部内收',
   'exercises/lat': '背阔肌与下拉',

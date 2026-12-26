@@ -30,6 +30,21 @@ export function programFor(person: Pick<Person, 'years' | 'frequency' | 'goal'>)
   if (person.frequency === 5 || person.years < 2) return 'classic'
   return person.goal === '备赛' ? 'classic-six' : 'arnold'
 }
+export function taperItems(items: PlanItem[], percent: number) {
+  const total = items.reduce((n, item) => n + item.sets, 0)
+  let budget = Math.floor((total * clamp(percent, 0, 100)) / 100)
+  const scaled = items.map((item) => ({ ...item, sets: 0, rir: Math.max(3, item.rir) }))
+  for (let n = 0; budget > 0 && n < 12; n++) {
+    for (const [i, item] of scaled.entries()) {
+      if (!budget) break
+      if (item.sets < items[i].sets) {
+        item.sets++
+        budget--
+      }
+    }
+  }
+  return scaled.filter((item) => item.sets > 0)
+}
 export function sessionFor(profile: Profile, date: string, lib: Library) {
   const day = getDay(profile, date)
   const all = [...profile.programs, ...lib.programs]
@@ -51,10 +66,18 @@ export function sessionFor(profile: Profile, date: string, lib: Library) {
     ...src,
     items: src.items.map((item) => substituteItem(item, day.substitutions?.[item.exerciseId], lib)),
   }
-  const stageOff =
-    phaseAt(profile, date) === '巅峰周' &&
-    lib.peakPlan.some((p) => p.offset === diffDays(date, profile.person.show) && p.load === 0)
-  const dayType: DayType = day.dayType ?? (stageOff ? '休息' : session.type)
+  const stage =
+    phaseAt(profile, date) === '巅峰周'
+      ? lib.peakPlan.find((p) => p.offset === diffDays(date, profile.person.show))
+      : undefined
+  if (stage) {
+    session.items = taperItems(session.items, stage.load)
+    if (!session.items.length) {
+      session.name = stage.load === 0 ? stage.name : src.type === '休息' ? src.name : '轻松活动与恢复'
+      session.type = '休息'
+    }
+  }
+  const dayType: DayType = stage && !session.items.length ? '休息' : (day.dayType ?? session.type)
   return { plan, session, sessionIndex, dayType }
 }
 export function weeklyLoads(days: Day[], prior: Day[], lib: Library, person: Person): Load[] {
@@ -160,6 +183,22 @@ export function prescription(
       science: '疼痛反馈优先于重量进度。动作库的关节负荷标签只能辅助筛查，不能判断损伤。',
     }
   const guide = loadGuide(ex)
+  const phaseDay =
+    brain.phase === '巅峰周' ? lib.peakPlan.find((v) => v.offset === -brain.daysLeft) : undefined
+  if (phaseDay) {
+    return {
+      ...base,
+      title: '按赛前日历减量',
+      simple:
+        '这个动作最多做 ' +
+        item.sets +
+        ' 组，至少留 ' +
+        Math.max(3, item.rir) +
+        ' 次余力，动作变慢就收工。不要冲重量。',
+      science: '今天的目标组数已按常规总量的 ' + phaseDay.load + '% 分配。' + phaseDay.training,
+      tone: 'gold',
+    }
+  }
   if (guide.unit !== '次') {
     const hold = guide.unit === '秒'
     const prev = last?.sets[0]?.reps

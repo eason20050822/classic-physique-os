@@ -7,6 +7,7 @@ import json
 import re
 import time
 import threading
+import sys
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -22,7 +23,7 @@ locks={urlsplit(url).hostname:threading.Lock() for url in urls}
 def check(url):
     h=urlsplit(url).hostname
     with locks[h]:
-        if url in cache and cache[url]['status'] == 200:
+        if '--refresh' not in sys.argv and url in cache and cache[url]['status'] in (200,203,403):
             return
         try:
             req = Request(url, headers={'User-Agent':'FORMA citation validation / 1.0','Accept':'text/html, application/pdf'})
