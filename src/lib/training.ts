@@ -22,13 +22,13 @@ export const e1RM = (kg: number, reps: number, rir = 0): number | undefined => {
   if (!Number.isFinite(kg + reps + rir) || kg <= 0 || reps < 1 || reps + rir > 12 || rir < 0) return
   return reps + rir === 1 ? kg : round(kg * (1 + (reps + rir) / 30))
 }
-export function programFor(person: Person) {
+export function programFor(person: Pick<Person, 'years' | 'frequency' | 'goal'>) {
   if (person.frequency <= 1) return 'solo'
   if (person.frequency === 2) return 'compact'
-  if (person.frequency === 3) return person.years >= 2 ? 'ppl' : 'full-body'
-  if (person.frequency === 4) return 'upper-lower'
-  if (person.frequency === 5) return person.years < 1 ? 'bro' : 'classic'
-  return person.years < 1 ? 'upper-lower' : person.goal === '备赛' ? 'classic-six' : 'arnold'
+  if (person.frequency === 3 || person.years < 0.5) return person.years >= 2 ? 'ppl' : 'full-body'
+  if (person.frequency === 4 || person.years < 1) return 'upper-lower'
+  if (person.frequency === 5 || person.years < 2) return 'classic'
+  return person.goal === '备赛' ? 'classic-six' : 'arnold'
 }
 export function sessionFor(profile: Profile, date: string, lib: Library) {
   const day = getDay(profile, date)

@@ -44,6 +44,15 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       ? (avg / previousAvg - 1) * 100
       : undefined
   const slope = kgSlope(days7)
+  const recentWeights = days7.filter((d) => d.weight !== undefined)
+  const weeklySlope =
+    slope !== undefined &&
+    recentWeights.length >= 5 &&
+    diffDays(recentWeights.at(-1)!.date, recentWeights[0].date) >= 5
+      ? (700 * slope) / weight
+      : undefined
+  const earlyDrop = rate === undefined && (weeklySlope ?? 0) < -1
+  const rapid = (rate ?? 0) < -1 || earlyDrop
   const { strength, rirDelta } = compareStrength(days7, prior, lib)
   const volume = weeklyLoads(days7, prior, lib, person)
   const target = targetAt(profile, date, lib),
@@ -71,6 +80,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     Math.abs((trend * 7) / weight) < 0.0015 &&
     rate !== undefined &&
     Math.abs(rate) < 0.3 &&
+    Math.abs(weeklySlope ?? 0) < 0.5 &&
     !(waistDelta !== undefined && waistDelta <= -0.5)
   const r = day.recovery,
     health = day.health
@@ -111,7 +121,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
   take(((r?.soreness ?? 2) - 2) * 4, '酸痛')
   take(pain * 5, '关节不适')
   take((strength ?? 0) < -5 ? 8 : 0, '力量下降')
-  take((rate ?? 0) < -1 ? 8 : 0, '掉重过快')
+  take(rapid ? (earlyDrop ? 4 : 8) : 0, earlyDrop ? '晨重下降需复核' : '掉重过快')
   take(volume.some((v) => v.sets >= v.mrv) ? 10 : 0, '周容量偏高')
   take(loggedMeals >= 4 && (adherence ?? 100) < 60 ? 5 : 0, '饮食偏差')
   take(redFlag ? 100 : 0, '需要处理健康读数')
@@ -141,7 +151,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
             ? '轻练保状态'
             : soreJoints.length
               ? '绕开不适部位'
-              : readiness >= 88 && person.years >= 1 && !otherFlags.length && (rate ?? 0) >= -1
+              : readiness >= 88 && person.years >= 1 && !otherFlags.length && !rapid
                 ? '可尝试进阶'
                 : '正常按表练'
   const swaps =
@@ -248,7 +258,23 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       tone: 'gold',
       to: 'nutrition',
     })
-  if ((rate ?? 0) < -1)
+  if (earlyDrop)
+    add({
+      key: 'fast',
+      title: '近几天的晨重降得快',
+      tone: 'gold',
+      to: 'nutrition',
+      simple: '先保持正常餐量和饮水，别急着加有氧。接下来三天起床后在同一台秤上复测。',
+      science:
+        '近 7 天有 ' +
+        recentWeights.length +
+        ' 次晨重，按实际间隔拟合为 ' +
+        signed(slope, 3) +
+        ' kg/天，折周约 ' +
+        signed(weeklySlope, 2) +
+        '%。还缺一周可比的均重，短期水分变化很常见，无法据此判断肌肉流失。',
+    })
+  else if (rapid)
     add({
       key: 'fast',
       title: '本周体重降得偏快',
@@ -279,7 +305,9 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       title: '体重趋稳，先看执行',
       simple: action,
       science:
-        '10 天晨重斜率 ' +
+        '7 天晨重斜率 ' +
+        signed(slope, 3) +
+        ' kg/天。10 天晨重斜率 ' +
         signed(trend, 3) +
         ' kg/天，周均变化 ' +
         signed(rate, 2) +
@@ -322,7 +350,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
     !soreJoints.length &&
     phase !== '巅峰周' &&
     !otherFlags.length &&
-    (rate ?? 0) >= -1
+    !rapid
   ) {
     const suggested =
       lib.exercises.find((e) => e.muscle === low.muscle && e.level === '入门') ??

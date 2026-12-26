@@ -23,6 +23,12 @@
     "title": "A mechanical study of the moment-forces of the supinators and pronators of the forearm.",
     "year": "2001"
   },
+  "12217881": {
+    "doi": "10.1152/ajpendo.00466.2001",
+    "journal": "Am J Physiol Endocrinol Metab",
+    "title": "Essential amino acids and muscle protein recovery from resistance exercise.",
+    "year": "2002"
+  },
   "12620784": {
     "doi": "10.1016/s0268-0033(02)00204-8",
     "journal": "Clin Biomech (Bristol)",
@@ -93,6 +99,24 @@
     "journal": "J Appl Biomech",
     "title": "Biomechanics of off-center monoarticular exercises with lever selectorized equipment.",
     "year": "2010"
+  },
+  "20386132": {
+    "doi": "10.1519/JSC.0b013e3181cb28e0",
+    "journal": "J Strength Cond Res",
+    "title": "Citrulline malate enhances athletic anaerobic performance and relieves muscle soreness.",
+    "year": "2010"
+  },
+  "20719658": {
+    "doi": "10.1016/1050-6411(95)00016-x",
+    "journal": "J Electromyogr Kinesiol",
+    "title": "Relative contributions of the long and short heads of the biceps brachii during single or dual isometric tasks.",
+    "year": "1996"
+  },
+  "20870556": {
+    "doi": "10.1016/1050-6411(94)90017-5",
+    "journal": "J Electromyogr Kinesiol",
+    "title": "An electromyographic analysis of functional differentiation in human pectoralis major muscle.",
+    "year": "1994"
   },
   "21225489": {
     "doi": "10.1080/02640414.2010.543916",
@@ -217,6 +241,12 @@
     "title": "Influence of bench angle on upper extremity muscular activation during bench press exercise.",
     "year": "2016"
   },
+  "26175657": {
+    "doi": "10.1186/s12970-015-0090-y",
+    "journal": "J Int Soc Sports Nutr",
+    "title": "International society of sports nutrition position stand: Beta-Alanine.",
+    "year": "2015"
+  },
   "26383875": {
     "doi": "10.1016/j.jsams.2015.08.002",
     "journal": "J Sci Med Sport",
@@ -241,6 +271,12 @@
     "title": "Intra-abdominal Pressure and Trunk Muscular Activities during Abdominal Bracing and Hollowing.",
     "year": "2016"
   },
+  "26605807": {
+    "doi": "10.1519/JSC.0000000000001272",
+    "journal": "J Strength Cond Res",
+    "title": "Longer Interset Rest Periods Enhance Muscle Strength and Hypertrophy in Resistance-Trained Men.",
+    "year": "2016"
+  },
   "27096286": {
     "doi": "10.1080/02640414.2016.1175652",
     "journal": "J Sports Sci",
@@ -253,16 +289,40 @@
     "title": "Shoulder Retractor Strengthening Exercise to Minimize Rhomboid Muscle Activity and Subacromial Impingement.",
     "year": "2016"
   },
+  "27710436": {
+    "doi": "10.1080/07315724.2016.1140094",
+    "journal": "J Am Coll Nutr",
+    "title": "Effects of Hydrolyzed Whey versus Other Whey Protein Supplements on the Physiological Response to 8 Weeks of Resistance Exercise in College-Aged Males.",
+    "year": "2017"
+  },
+  "28638350": {
+    "doi": "10.3389/fphys.2017.00390",
+    "journal": "Front Physiol",
+    "title": "Branched-Chain Amino Acid Ingestion Stimulates Muscle Myofibrillar Protein Synthesis following Resistance Exercise in Humans.",
+    "year": "2017"
+  },
   "28642676": {
     "doi": "10.1186/s12970-017-0177-8",
     "journal": "J Int Soc Sports Nutr",
     "title": "International Society of Sports Nutrition Position Stand: protein and exercise.",
     "year": "2017"
   },
+  "28919842": {
+    "doi": "10.1186/s12970-017-0189-4",
+    "journal": "J Int Soc Sports Nutr",
+    "title": "International society of sports nutrition position stand: nutrient timing.",
+    "year": "2017"
+  },
   "29305049": {
     "doi": "10.1016/j.jbiomech.2017.12.011",
     "journal": "J Biomech",
     "title": "Muscle activity during maximal isometric forearm rotation using a power grip.",
+    "year": "2018"
+  },
+  "29764464": {
+    "doi": "10.1186/s12970-018-0228-9",
+    "journal": "J Int Soc Sports Nutr",
+    "title": "Daytime and nighttime casein supplements similarly increase muscle size and strength in response to resistance training earlier in the day: a preliminary investigation.",
     "year": "2018"
   },
   "30273281": {
@@ -301,10 +361,28 @@
     "title": "Specific prime movers' excitation during free-weight bench press variations and chest press machine in competitive bodybuilders.",
     "year": "2020"
   },
+  "31978998": {
+    "doi": "10.3390/sports8020013",
+    "journal": "Sports (Basel)",
+    "title": "The Effect of ProHydrolase(®) on the Amino Acid and Intramuscular Anabolic Signaling Response to Resistance Exercise in Trained Males.",
+    "year": "2020"
+  },
   "32048007": {
     "doi": "10.1007/s00421-020-04313-9",
     "journal": "Eur J Appl Physiol",
     "title": "Progressions of core stabilization exercises based on postural control challenge assessment.",
+    "year": "2020"
+  },
+  "32174286": {
+    "doi": "10.1017/S0007114520001002",
+    "journal": "Br J Nutr",
+    "title": "Viscous placebo and carbohydrate breakfasts similarly decrease appetite and increase resistance exercise performance compared with a control breakfast in trained males.",
+    "year": "2020"
+  },
+  "32486007": {
+    "doi": "10.3390/ijerph17113871",
+    "journal": "Int J Environ Res Public Health",
+    "title": "No Significant Differences in Muscle Growth and Strength Development When Consuming Soy and Whey Protein Supplements Matched for Leucine Following a 12 Week Resistance Training Program in Men and Women: A Randomized Trial.",
     "year": "2020"
   },
   "33049982": {
@@ -354,11 +432,29 @@
     "title": "Muscle forces and fascicle behavior during three hamstring exercises.",
     "year": "2022"
   },
+  "35568897": {
+    "doi": "10.1186/s13102-022-00481-7",
+    "journal": "BMC Sports Sci Med Rehabil",
+    "title": "A randomized trial on the efficacy of split-body versus full-body resistance training in non-resistance trained women.",
+    "year": "2022"
+  },
+  "35604567": {
+    "doi": "10.1007/s40279-022-01701-3",
+    "journal": "Sports Med",
+    "title": "Dietary Inorganic Nitrate as an Ergogenic Aid: An Expert Consensus Derived via the Modified Delphi Technique.",
+    "year": "2022"
+  },
   "35819335": {
     "doi": "10.1080/17461391.2022.2100279",
     "journal": "Eur J Sport Sci",
     "title": "Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position.",
     "year": "2023"
+  },
+  "36199287": {
+    "doi": "10.7717/peerj.14142",
+    "journal": "PeerJ",
+    "title": "Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations.",
+    "year": "2022"
   },
   "36293792": {
     "doi": "10.3390/ijerph192013211",
@@ -383,6 +479,18 @@
     "journal": "Percept Mot Skills",
     "title": "Accuracy of Predicted Intraset Repetitions in Reserve (RIR) in Single- and Multi-Joint Resistance Exercises Among Trained and Untrained Men and Women.",
     "year": "2023"
+  },
+  "37800468": {
+    "doi": "10.1080/15502783.2023.2263409",
+    "journal": "J Int Soc Sports Nutr",
+    "title": "International Society of Sports Nutrition Position Stand: Effects of essential amino acid supplementation on exercise and performance.",
+    "year": "2023"
+  },
+  "38393985": {
+    "doi": "10.1080/02640414.2024.2321021",
+    "journal": "J Sports Sci",
+    "title": "Similar muscle hypertrophy following eight weeks of resistance training to momentary muscular failure or with repetitions-in-reserve in resistance-trained individuals.",
+    "year": "2024"
   },
   "38665162": {
     "doi": "10.70252/NWUE9985",
@@ -436,6 +544,12 @@
     "doi": "10.1249/MSS.0000000000003957",
     "journal": "Med Sci Sports Exerc",
     "title": "Hypertrophic Effects of Single- versus Multi-Joint Exercise: A Direct Comparison between Knee Extension and Leg Press.",
+    "year": "2026"
+  },
+  "41843416": {
+    "doi": "10.1249/MSS.0000000000003897",
+    "journal": "Med Sci Sports Exerc",
+    "title": "American College of Sports Medicine Position Stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews.",
     "year": "2026"
   },
   "41931009": {

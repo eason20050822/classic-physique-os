@@ -16,4 +16,5 @@ src/data/demo-prep-16w.ts 默认导出 (lib:Library)=>Profile。必须是确定�
 - 训练正式组按 lib.programs 真实动作和目标，kg、reps、rir、rest 时长及热身区别正确，有进步、持平、疲劳和恢复；自重 0kg，哑铃按每只，等长和行走单位由 loadGuide 给出。id 稳定唯一，首字符为小写字母。营养 targetsFor(person,weight,type,phase) 见 src/lib/diet.ts，宏量保持真实差异。可留大多数日期为 macros 汇总、meals=[]，选至少每周一天和默认当天使用 src/lib/mealPlan.ts 的 buildMenu('classic'|'potato'|'ovo',5|6,target,lib) 真实食材。buildMenu 原始 id 用 uid()，在最终存储前必须 map 重写稳定 id。menu 是完整计划、meals 是已确认摄入。二者的 id 可以对应，同一数组内不可重复。一天内有 meals 时不得以 macros 替代，另有 water L 记录。
 - 4 期 checkIn 比较（首周、中段、默认前后含默认日、比赛日）图片使用 public/images/checkins.webp 对应的 demo-1-1 到 demo-4-4。顺序按时间期数、正/侧/背/真空腹四个视角，单次四张都填，附真实的主观评分与独立笔记。健康指标至少 4 个日期，含全部项目，采样单位严格按 src/data/health.ts。反映训练者趋势，无夸张数值和医学推论。
 - D−7 至 D0 共八天 phase='巅峰周'，填全部 peak 字段，摄入、负荷及有氧与当天数据一致。生活化、保守，不设断水、极端脱水或电解质操纵。模拟记录与模板能合理对比，不虚构真人真实经历。
+- 联动补充。进入 D−7 后请用 @/lib/stage.peakTarget(profile,lib,date) 对齐巅峰周当日碳水与保护条件。此处 profile 的 days 包含当时已创建的记录即可。若目标受低体脂保护，实际按规律饮食记录，不硬加额外缺口。尽量避免给所有普通日设置 programId 和 sessionIndex，否则体验者切新分化时会被逐日覆盖。DEMO 当天建议未开始训练，含全部动作的上一次历史。餐单已吃一部分时实时显示，周报达标率暂不使用当天。
 - 该文件主控会先准备聚合模块，默认入口传入 lib。请直接用 npm run validate 针对汇合数据测试，也可从 src/data 导入 lib 在 tsx 计算模拟日 brain 检查。勿动其他文件。

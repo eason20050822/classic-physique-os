@@ -1,0 +1,82 @@
+import { expect, it } from 'vitest'
+import { profile, lib } from './support/fixture'
+import { demoDate } from '@/data/registry'
+import { assess, targetAt } from '@/lib/brain'
+import { programFor } from '@/lib/training'
+import { addDays, emptyDay } from '@/lib/time'
+import type { Profile } from '@/types'
+function steady(steps: number, weightChange = 0) {
+  const p = structuredClone(profile)
+  p.days = Array.from({ length: 14 }, (_, i) => {
+    const date = addDays(demoDate, i - 13)
+    const { protein, carbs, fat, fiber, sodium, potassium } = targetAt(profile, date, lib)
+    return {
+      ...emptyDay(date),
+      weight: 82 + weightChange * i,
+      measurements: { waist: 81 },
+      macros: { protein, carbs, fat, fiber, sodium, potassium },
+      recovery: {
+        steps,
+        sleep: 8,
+        quality: 4,
+        stress: 2,
+        soreness: 2,
+        fatigue: 1,
+        pain: { 肩: 0, 肘: 0, 腕: 0, 下背: 0, 膝: 0, 踝: 0 },
+      },
+    }
+  })
+  return p
+}
+const plateau = (p: Profile) => assess(p, demoDate, lib).alerts.find((x) => x.key === 'plateau')
+it('distinguishes rising activity, low steps and steady high steps before changing intake', () => {
+  const p = steady(8200)
+  expect(plateau(p)?.simple).toMatch(/800 步/)
+  for (const day of p.days.slice(-7)) day.recovery!.steps = 6200
+  expect(plateau(p)?.simple).toContain('上周的水平')
+  expect(plateau(steady(11000))?.simple).toContain('休息日')
+  p.days.at(-1)!.measurements!.waist = 80
+  expect(plateau(p)).toBeUndefined()
+})
+it('blocks diet cuts and extra steps when coverage or recovery is inadequate', () => {
+  const p = steady(10500)
+  for (const day of p.days.slice(-3)) delete day.macros
+  expect(plateau(p)?.simple).toContain('补齐')
+  p.days.at(-1)!.recovery!.pain!.膝 = 3
+  expect(plateau(p)).toBeUndefined()
+  p.days.at(-1)!.recovery!.pain!.膝 = 0
+  p.days.at(-1)!.bodyFat = 7
+  expect(plateau(p)).toBeUndefined()
+  const missing = steady(10300)
+  delete missing.days.at(-3)!.weight
+  expect(plateau(missing)).toBeUndefined()
+})
+it('separates a fast drop from a plateau and prevents normal training on severe symptoms', () => {
+  const p = steady(9200, -0.2)
+  const b = assess(p, demoDate, lib)
+  expect(b.alerts.some((a) => a.key === 'fast')).toBe(true)
+  expect(b.plateau).toBe(false)
+  expect(b.rate).toBeLessThan(-1)
+  p.days.at(-1)!.health = { sbp: 180 }
+  const severe = assess(p, demoDate, lib)
+  expect(severe.readiness).toBe(0)
+  expect(severe.readinessText).toBe('暂停训练')
+  expect(severe.swaps).toHaveLength(0)
+  expect(severe.alerts[0].key).toBe('bp')
+})
+it('flags early weight loss only when five or more comparable readings span enough days', () => {
+  const p = steady(8100, -0.2)
+  p.days = p.days.slice(-7)
+  const b = assess(p, demoDate, lib)
+  expect(b.rate).toBeUndefined()
+  expect(b.slope).toBeCloseTo(-0.2, 5)
+  expect(b.alerts.some((v) => v.key === 'fast')).toBe(true)
+  p.days = p.days.slice(-4)
+  expect(assess(p, demoDate, lib).alerts.some((v) => v.key === 'fast')).toBe(false)
+})
+it('protects a novice from picking an advanced six-day split based on availability alone', () => {
+  expect(programFor({ frequency: 6, years: 0, goal: '增肌' })).toBe('full-body')
+  expect(programFor({ frequency: 7, years: 0.8, goal: '备赛' })).toBe('upper-lower')
+  expect(programFor({ frequency: 6, years: 5, goal: '备赛' })).toBe('classic-six')
+  expect(programFor({ frequency: 6, years: 4, goal: '塑形' })).toBe('arnold')
+})
