@@ -1,4 +1,5 @@
 import type { Advice, Brain, Library, Profile, Measurements } from '@/types'
+import { labFlags, markers } from '@/data/health'
 import { joints } from '@/types'
 import { addDays, clamp, diffDays, fmt, getDay, lastWeight, mean, signed, windowDays } from './time'
 import { intakeFor, targetsFor } from './diet'
@@ -43,7 +44,7 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       ? (avg / previousAvg - 1) * 100
       : undefined
   const slope = kgSlope(days7)
-  const { strength, rirDelta } = compareStrength(days7, prior)
+  const { strength, rirDelta } = compareStrength(days7, prior, lib)
   const volume = weeklyLoads(days7, prior, lib, person)
   const target = targetAt(profile, date, lib),
     intake = intakeFor(day, lib)
@@ -77,17 +78,20 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
   const pain = Math.max(0, ...soreJoints.map((j) => r?.pain?.[j] ?? 0))
   const alertBP = (health?.sbp ?? 0) >= 180 || (health?.dbp ?? 0) >= 120
   const lowGlucose = (health?.glucose ?? 5) < 3.9
+  const otherFlags = labFlags(day, person.sex).filter((f) => !f.urgent)
   const redFlag = alertBP || lowGlucose
   const pause = redFlag || pain >= 7 || (r?.sleep ?? 8) < 4 || (r?.fatigue === 5 && (r?.quality ?? 5) <= 2)
-  const observed = [r?.sleep, r?.quality, r?.stress, r?.soreness, r?.fatigue, r?.pain].filter(
-    (x) => x !== undefined,
-  ).length
+  const painRecorded = !!r?.pain && Object.keys(r.pain).length > 0
+  const observed = [
+    r?.sleep,
+    r?.quality,
+    r?.stress,
+    r?.soreness,
+    r?.fatigue,
+    painRecorded ? true : undefined,
+  ].filter((x) => x !== undefined).length
   const confidence =
-    observed === 0
-      ? '待记录'
-      : observed >= 5 && r?.sleep !== undefined && r?.pain !== undefined
-        ? '充足'
-        : '有限'
+    observed === 0 ? '待记录' : observed >= 5 && r?.sleep !== undefined && painRecorded ? '充足' : '有限'
   const reasons: string[] = []
   let readiness = 100
   function take(points: number, text: string) {
@@ -133,14 +137,17 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
             ? '轻练保状态'
             : soreJoints.length
               ? '绕开不适部位'
-              : readiness >= 88 && person.years >= 1
+              : readiness >= 88 && person.years >= 1 && !otherFlags.length && (rate ?? 0) >= -1
                 ? '可尝试进阶'
                 : '正常按表练'
-  const swaps = safeSwaps(
-    session.items.map((i) => i.exerciseId),
-    soreJoints,
-    lib,
-  )
+  const swaps =
+    pause || dayType === '休息'
+      ? []
+      : safeSwaps(
+          session.items.map((i) => i.exerciseId),
+          soreJoints,
+          lib,
+        )
   const alerts: Advice[] = []
   const add = (a: Advice) => alerts.push(a)
   if (alertBP)
@@ -160,6 +167,18 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
       simple: '先停练，按个人低血糖处理方案复测并联系医护。意识不清或无法吞咽时立即呼叫急救，不要喂食。',
       science: '今日空腹血糖低于 3.9 mmol/L，优先核对单位与测量情况。',
       tone: 'red',
+      to: 'health',
+    })
+  if (otherFlags.length)
+    add({
+      key: 'lab-review',
+      title: '复核健康记录',
+      simple:
+        '今天的' +
+        otherFlags.map((f) => markers[f.key].name).join('、') +
+        '值得复核。请先确认单位、采样条件和报告区间，持续异常请咨询医护。',
+      science: otherFlags.map((f) => markers[f.key].name + ' ' + f.message).join(' '),
+      tone: 'gold',
       to: 'health',
     })
   if (soreJoints.length)

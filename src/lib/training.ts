@@ -11,6 +11,7 @@ import type {
   Profile,
   TrainingSet,
 } from '@/types'
+import { loadGuide, extraCandidates } from '@/data/load-guides'
 import { muscles } from '@/types'
 import { clamp, diffDays, fmt, getDay, mean, round } from './time'
 
@@ -71,10 +72,12 @@ export function weeklyLoads(days: Day[], prior: Day[], lib: Library, person: Per
     }
   })
 }
-export function compareStrength(current: Day[], past: Day[]) {
+export function compareStrength(current: Day[], past: Day[], lib?: Library) {
   function best(days: Day[]) {
     const map = new Map<string, { max: number; rir: number }>()
     for (const set of days.flatMap((d) => d.sets).filter(isWork)) {
+      const ex = lib?.exercise[set.exerciseId]
+      if (ex && !loadGuide(ex).estimate) continue
       const max = e1RM(set.kg, set.reps, set.rir)
       if (max && max > (map.get(set.exerciseId)?.max ?? 0)) map.set(set.exerciseId, { max, rir: set.rir })
     }
@@ -96,7 +99,7 @@ export function safeSwaps(ids: string[], sore: Joint[], lib: Library) {
     if (!from) continue
     const active = from.caution.filter((j) => sore.includes(j))
     if (!active.length) continue
-    const to = from.alternatives
+    const to = [...from.alternatives, ...(extraCandidates[from.id] ?? [])]
       .map((k) => lib.exercise[k])
       .filter(
         (e) => e && !used.has(e.id) && e.muscle === from.muscle && !e.caution.some((j) => sore.includes(j)),
@@ -145,6 +148,27 @@ export function prescription(
       tone: 'red',
       science: '疼痛反馈优先于重量进度。动作库的关节负荷标签只能辅助筛查，不能判断损伤。',
     }
+  const guide = loadGuide(ex)
+  if (guide.unit !== '次') {
+    const hold = guide.unit === '秒'
+    const prev = last?.sets[0]?.reps
+    const span = prev ? Math.min(prev, item.maxReps) : item.minReps
+    const reduced = brain.deload || brain.phase === '巅峰周' || volume.sets >= volume.mrv
+    return {
+      ...base,
+      title: hold ? '稳住姿势' : '走稳每一步',
+      tone: reduced ? 'gold' : 'blue',
+      simple:
+        (reduced ? '今天减少一半组数。' : '') +
+        '每组先试 ' +
+        Math.max(1, Math.round(reduced ? span * 0.7 : span)) +
+        ' ' +
+        guide.unit +
+        '，' +
+        (hold ? '保持呼吸顺畅，有代偿就结束。' : '走不稳或握不牢时，把重量安全放下。'),
+      science: guide.note + (prev ? ' 上次首组 ' + prev + guide.unit + '。' : ' 首次从范围下限起步。'),
+    }
+  }
   if (brain.deload || volume.sets >= volume.mrv || brain.phase === '巅峰周')
     return {
       ...base,
@@ -177,10 +201,11 @@ export function prescription(
         item.maxReps +
         ' 次，首次以技术稳定、无痛活动范围为准。',
     }
-  const top = (sets: TrainingSet[]) => [...sets].sort((a, b) => b.kg - a.kg || b.reps - a.reps)[0]
+  const top = (sets: TrainingSet[]) =>
+    [...sets].sort((a, b) => (guide.isAssisted ? a.kg - b.kg : b.kg - a.kg) || b.reps - a.reps)[0]
   const t = top(last.sets),
     p = previous && top(previous.sets)
-  const decline = p && p.kg >= t.kg && p.reps > t.reps && t.rir <= p.rir
+  const decline = p && (guide.isAssisted ? p.kg <= t.kg : p.kg >= t.kg) && p.reps > t.reps && t.rir <= p.rir
   const hard = t.rir < item.rir || t.reps < item.minReps
   const ready =
     !hard &&
@@ -189,9 +214,11 @@ export function prescription(
     volume.sets <= volume.mav &&
     brain.readiness >= 70 &&
     brain.confidence === '充足' &&
+    !brain.alerts.some((a) => ['lab-review', 'fast'].includes(a.key)) &&
     !brain.soreJoints.length
   const step = clamp(Math.floor(t.kg * 0.04 * 4) / 4, 0.25, 2.5)
-  const canLoad = t.kg >= 5 && ex.kind !== '自重' && !['assisted', 'band'].includes(ex.equipment)
+  const canLoad =
+    loadGuide(ex).estimate && t.kg >= 5 && ex.kind !== '自重' && !['assisted', 'band'].includes(ex.equipment)
   const science =
     '上次 ' +
     last.date +
@@ -225,7 +252,9 @@ export function prescription(
         : ready && canLoad
           ? '热身顺利时试 ' + fmt(t.kg + step, 2) + ' kg。没有合适小片就保持 ' + t.kg + ' kg，继续做稳。'
           : ready
-            ? '先试多做 1 次，保持完整幅度。辅助器械只小幅减少辅助。'
+            ? guide.isAssisted
+              ? '动作稳定时，小幅减少辅助，回到次数范围下沿。'
+              : '先试多做 1 次，保持完整幅度。'
             : '保持原负荷，' +
               (t.reps < item.maxReps ? '试着多做 1 次，' : '把每一组都做稳，') +
               '动作开始变形就收手。',

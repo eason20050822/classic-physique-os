@@ -59,7 +59,7 @@ export function validProfile(input: unknown, lib: Library) {
       check(from)
       check(to)
     }
-    for (const entry of d.meals)
+    for (const entry of [...d.meals, ...(d.menu ?? [])])
       if (!Object.hasOwn(lib.food, entry.foodId)) throw new Error('找不到食材 ' + entry.foodId)
   }
   p.days.sort((a, b) => a.date.localeCompare(b.date))

@@ -87,6 +87,29 @@ export const HealthSchema = z
   })
   .partial()
 export type Health = z.infer<typeof HealthSchema>
+export const labKeys = [
+  'sbp',
+  'dbp',
+  'rhr',
+  'glucose',
+  'totalC',
+  'ldl',
+  'hdl',
+  'tg',
+  'alt',
+  'ast',
+  'creatinine',
+  'egfr',
+  'testosterone',
+  'estradiol',
+  'tsh',
+] as const
+export type LabKey = (typeof labKeys)[number]
+export const RangeSchema = z
+  .strictObject({ low: range(0, 100000).optional(), high: range(0, 100000).optional() })
+  .refine((v) => v.low === undefined || v.high === undefined || v.low <= v.high, '参考范围下限不能超过上限')
+export const labRangesSchema = z.partialRecord(z.enum(labKeys), RangeSchema)
+export type LabRanges = z.infer<typeof labRangesSchema>
 export const views = ['正面', '侧面', '背面', '真空腹'] as const
 export const PhotoSchema = z
   .string()
@@ -127,12 +150,14 @@ export const DaySchema = z
     programId: id.optional(),
     sets: z.array(SetSchema).max(400),
     meals: z.array(MealSchema).max(200),
+    menu: z.array(MealSchema).max(200).optional(),
     macros: MacroSchema.optional(),
     mealCount: z.union([z.literal(5), z.literal(6)]).optional(),
     water: range(0, 20).optional(),
     recovery: RecoverySchema.optional(),
     checkIn: CheckInSchema.optional(),
     health: HealthSchema.optional(),
+    labRanges: labRangesSchema.optional(),
     peak: PeakLogSchema.optional(),
     completed: z.array(id).max(100).optional(),
     notes: z.string().max(2000).optional(),
@@ -140,7 +165,7 @@ export const DaySchema = z
     phase: z.enum(phases).optional(),
   })
   .superRefine((d, c) => {
-    for (const entries of [d.sets, d.meals])
+    for (const entries of [d.sets, d.meals, d.menu ?? []])
       if (new Set(entries.map((x) => x.id)).size !== entries.length)
         c.addIssue({ code: 'custom', message: '同日记录编号重复' })
   })

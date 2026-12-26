@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { clamp } from '@/lib/time'
 import './terms.css'
+import { extraTerms } from '@/data/terms'
 
 export const dictionary: Record<string, string> = {
+  ...extraTerms,
   RIR: '一组结束后还能规范做几次。RIR 2 就是还能做两次时收手。',
   RPE: '这一组有多吃力，满分 10。力量训练中 RPE 8 大致等于还剩两次。',
   MEV: '可能开始产生增肌效果的最低周训练量。先在附近练几周，再看进步。',
