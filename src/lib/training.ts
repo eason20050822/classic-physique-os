@@ -1,0 +1,233 @@
+import type {
+  Advice,
+  Brain,
+  Day,
+  DayType,
+  Joint,
+  Library,
+  Load,
+  Person,
+  PlanItem,
+  Profile,
+  TrainingSet,
+} from '@/types'
+import { muscles } from '@/types'
+import { clamp, diffDays, fmt, getDay, mean, round } from './time'
+
+export const isWork = (s: TrainingSet) => !s.warmup && s.rir <= 4 && s.reps > 0
+export const e1RM = (kg: number, reps: number, rir = 0): number | undefined => {
+  if (!Number.isFinite(kg + reps + rir) || kg <= 0 || reps < 1 || reps + rir > 12 || rir < 0) return
+  return reps + rir === 1 ? kg : round(kg * (1 + (reps + rir) / 30))
+}
+export function programFor(person: Person) {
+  if (person.frequency <= 1) return 'solo'
+  if (person.frequency === 2) return 'compact'
+  if (person.frequency === 3) return person.years >= 2 ? 'ppl' : 'full-body'
+  if (person.frequency === 4) return 'upper-lower'
+  if (person.frequency === 5) return person.years < 1 ? 'bro' : 'classic'
+  return person.years < 1 ? 'upper-lower' : person.goal === '备赛' ? 'classic-six' : 'arnold'
+}
+export function sessionFor(profile: Profile, date: string, lib: Library) {
+  const day = getDay(profile, date)
+  const all = [...profile.programs, ...lib.programs]
+  const plan = all.find((p) => p.id === (day.programId ?? profile.person.programId)) ?? lib.programs[0]
+  const count = plan.days.length
+  const sessionIndex =
+    day.sessionIndex !== undefined && day.sessionIndex < count
+      ? day.sessionIndex
+      : ((diffDays(date, profile.person.start) % count) + count) % count
+  const src = plan.days[sessionIndex]
+  const session = {
+    ...src,
+    items: src.items.map((item) => ({
+      ...item,
+      exerciseId: day.substitutions?.[item.exerciseId] ?? item.exerciseId,
+    })),
+  }
+  const dayType: DayType = day.dayType ?? session.type
+  return { plan, session, sessionIndex, dayType }
+}
+export function weeklyLoads(days: Day[], prior: Day[], lib: Library, person: Person): Load[] {
+  const count = (period: Day[], group: string) =>
+    period.flatMap((d) => d.sets).filter((s) => isWork(s) && lib.exercise[s.exerciseId]?.muscle === group)
+      .length
+  return muscles.map((muscle) => {
+    const large = ['胸', '背阔', '上背', '股四头', '腘绳', '臀'].includes(muscle)
+    const minor = ['前束', '竖脊', '前臂', '内收'].includes(muscle)
+    const factor = person.years < 1 ? 0.7 : 1
+    const [mev, mav, mrv] = (large ? [6, 14, 20] : minor ? [2, 7, 11] : [4, 11, 16]).map((v) =>
+      Math.max(1, Math.round(v * factor)),
+    )
+    const sets = count(days, muscle)
+    return {
+      muscle,
+      sets,
+      previous: count(prior, muscle),
+      mev,
+      mav,
+      mrv,
+      status: sets < mev ? '偏少' : sets <= mav ? '适中' : sets < mrv ? '偏高' : '过量',
+      tone: sets < mev ? 'blue' : sets <= mav ? 'green' : sets < mrv ? 'gold' : 'red',
+    }
+  })
+}
+export function compareStrength(current: Day[], past: Day[]) {
+  function best(days: Day[]) {
+    const map = new Map<string, { max: number; rir: number }>()
+    for (const set of days.flatMap((d) => d.sets).filter(isWork)) {
+      const max = e1RM(set.kg, set.reps, set.rir)
+      if (max && max > (map.get(set.exerciseId)?.max ?? 0)) map.set(set.exerciseId, { max, rir: set.rir })
+    }
+    return map
+  }
+  const a = best(current),
+    b = best(past),
+    matched = [...a.keys()].filter((k) => b.has(k))
+  return {
+    strength: mean(matched.map((k) => (a.get(k)!.max / b.get(k)!.max - 1) * 100)),
+    rirDelta: mean(matched.map((k) => a.get(k)!.rir - b.get(k)!.rir)),
+  }
+}
+export function safeSwaps(ids: string[], sore: Joint[], lib: Library) {
+  const items: Brain['swaps'] = []
+  const used = new Set(ids)
+  for (const id of new Set(ids)) {
+    const from = lib.exercise[id]
+    if (!from) continue
+    const active = from.caution.filter((j) => sore.includes(j))
+    if (!active.length) continue
+    const to = from.alternatives
+      .map((k) => lib.exercise[k])
+      .filter(
+        (e) => e && !used.has(e.id) && e.muscle === from.muscle && !e.caution.some((j) => sore.includes(j)),
+      )
+      .sort((a, b) => Number(b.curve === from.curve) - Number(a.curve === from.curve))[0]
+    if (to) {
+      items.push({ from, to, joints: active })
+      used.add(to.id)
+    }
+  }
+  return items
+}
+export function previousSets(profile: Profile, date: string, id: string) {
+  return profile.days
+    .filter((d) => d.date < date && d.sets.some((s) => s.exerciseId === id && !s.warmup))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((d) => ({ date: d.date, sets: d.sets.filter((s) => s.exerciseId === id && !s.warmup) }))
+}
+export function prescription(
+  item: PlanItem,
+  profile: Profile,
+  date: string,
+  lib: Library,
+  brain: Brain,
+): Advice {
+  const ex = lib.exercise[item.exerciseId]
+  const [last, previous] = previousSets(profile, date, item.exerciseId)
+  const volume = brain.volume.find((m) => m.muscle === ex.muscle)!
+  const base = { key: 'rx-' + item.exerciseId, to: 'workout' as const }
+  if (brain.dayType === '休息' && !brain.pause)
+    return {
+      ...base,
+      title: '按计划休息',
+      simple: '今天先休息。如需改成训练日，先切换日程并更新恢复状态。',
+      tone: 'blue',
+      science: '休息日不触发渐进超负荷。下次训练时重新评估余力和恢复。',
+    }
+  const hits = brain.soreJoints.filter((j) => ex.caution.includes(j))
+  if (brain.pause || hits.length)
+    return {
+      ...base,
+      title: '先避开疼痛',
+      simple: brain.pause
+        ? '今天先停下训练。症状持续、加重或出现明显肿胀时请及时就医。'
+        : hits.join('、') + '有不适，跳过这个动作。平替也要先空载试做，仍痛就停。',
+      tone: 'red',
+      science: '疼痛反馈优先于重量进度。动作库的关节负荷标签只能辅助筛查，不能判断损伤。',
+    }
+  if (brain.deload || volume.sets >= volume.mrv || brain.phase === '巅峰周')
+    return {
+      ...base,
+      title: '保留体力',
+      simple: '先减到 ' + Math.max(1, Math.floor(item.sets * 0.6)) + ' 组，每组留 3～4 次余力，不加重量。',
+      tone: 'gold',
+      science:
+        ex.muscle +
+        '近 7 日 ' +
+        volume.sets +
+        ' 组，MRV 观察线 ' +
+        volume.mrv +
+        ' 组。阶段与恢复优先于加量。',
+    }
+  if (!last)
+    return {
+      ...base,
+      title: '先定起点',
+      simple:
+        '先空载熟悉动作。挑能稳稳做 ' +
+        item.minReps +
+        ' 次、做完还留 ' +
+        Math.max(2, item.rir) +
+        ' 次余力的重量。',
+      tone: 'blue',
+      science:
+        '没有更早的正式组。目标 ' +
+        item.minReps +
+        '～' +
+        item.maxReps +
+        ' 次，首次以技术稳定、无痛活动范围为准。',
+    }
+  const top = (sets: TrainingSet[]) => [...sets].sort((a, b) => b.kg - a.kg || b.reps - a.reps)[0]
+  const t = top(last.sets),
+    p = previous && top(previous.sets)
+  const decline = p && p.kg >= t.kg && p.reps > t.reps && t.rir <= p.rir
+  const hard = t.rir < item.rir || t.reps < item.minReps
+  const ready =
+    !hard &&
+    last.sets.length >= item.sets &&
+    last.sets.every((s) => s.reps >= item.maxReps && s.rir >= Math.max(item.rir, 1)) &&
+    volume.sets <= volume.mav &&
+    brain.readiness >= 70 &&
+    brain.confidence === '充足' &&
+    !brain.soreJoints.length
+  const step = clamp(Math.floor(t.kg * 0.04 * 4) / 4, 0.25, 2.5)
+  const canLoad = t.kg >= 5 && ex.kind !== '自重' && !['assisted', 'band'].includes(ex.equipment)
+  const science =
+    '上次 ' +
+    last.date +
+    ' 顶组 ' +
+    t.kg +
+    ' kg × ' +
+    t.reps +
+    '，RIR ' +
+    t.rir +
+    '。' +
+    (p ? '再前一次 ' + p.kg + ' kg × ' + p.reps + '。' : '') +
+    ex.muscle +
+    '近 7 日 ' +
+    volume.sets +
+    ' 组，MAV 上沿约 ' +
+    volume.mav +
+    ' 组。' +
+    (ready ? '所有正式组达到次数上限，仍留有余力。' : '先满足目标次数和余力，再尝试进阶。')
+  return {
+    ...base,
+    title: hard || decline ? '稳住动作' : ready ? '尝试进阶' : '累积次数',
+    tone: hard || decline ? 'gold' : 'green',
+    science,
+    simple:
+      hard || decline
+        ? '这次先别加量。用能完成 ' +
+          item.minReps +
+          ' 次且还留 ' +
+          Math.max(1, item.rir) +
+          ' 次余力的负荷，必要时适当减轻。'
+        : ready && canLoad
+          ? '热身顺利时试 ' + fmt(t.kg + step, 2) + ' kg。没有合适小片就保持 ' + t.kg + ' kg，继续做稳。'
+          : ready
+            ? '先试多做 1 次，保持完整幅度。辅助器械只小幅减少辅助。'
+            : '保持原负荷，' +
+              (t.reps < item.maxReps ? '试着多做 1 次，' : '把每一组都做稳，') +
+              '动作开始变形就收手。',
+  }
+}

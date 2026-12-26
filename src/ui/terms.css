@@ -1,0 +1,24 @@
+.term-mark {
+  cursor: help;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: #bb9c6899;
+  text-underline-offset: 4px;
+}
+.hint-bubble {
+  position: fixed;
+  z-index: 10000;
+  color: #ebecef;
+  background: #26272b;
+  border: 1px solid #5a503e;
+  padding: 13px 15px;
+  border-radius: 12px;
+  box-shadow: 0 12px 50px #0009;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.hint-bubble strong {
+  color: var(--gold);
+  display: block;
+  margin-bottom: 3px;
+}

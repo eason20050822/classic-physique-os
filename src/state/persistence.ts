@@ -1,0 +1,144 @@
+import { BackupSchema, ProfileSchema } from '@/types'
+import type { Library, Mode, Profile } from '@/types'
+export const namespace =
+  'forma.' + (typeof location === 'undefined' ? '/' : location.pathname.replace(/index\.html$/, '')) + '.'
+export const storageKey = (mode: Mode) => namespace + 'v1.' + mode
+const prefix = 'idb:'
+const dbName = namespace + 'archives'
+function archive<T>(key: string, command: 'get' | 'put' | 'delete', value?: string) {
+  return new Promise<T>((resolve, reject) => {
+    const open = indexedDB.open(dbName, 1)
+    open.onupgradeneeded = () => open.result.createObjectStore('profiles')
+    open.onerror = () => reject(open.error)
+    open.onblocked = () => reject(new Error('请关闭其他 FORMA 标签后重试'))
+    open.onsuccess = () => {
+      const db = open.result
+      const tx = db.transaction('profiles', command === 'get' ? 'readonly' : 'readwrite')
+      const store = tx.objectStore('profiles')
+      const request =
+        command === 'put' ? store.put(value, key) : command === 'delete' ? store.delete(key) : store.get(key)
+      tx.oncomplete = () => {
+        resolve(request.result)
+        db.close()
+      }
+      tx.onabort = () => {
+        reject(tx.error)
+        db.close()
+      }
+    }
+  })
+}
+export function validProfile(input: unknown, lib: Library) {
+  const result = ProfileSchema.safeParse(input)
+  if (!result.success) {
+    const error = result.error.issues[0]
+    throw new Error('格式不符 · ' + error.path.join('.') + ' · ' + error.message)
+  }
+  const p = result.data
+  const programs = [...lib.programs, ...p.programs]
+  const plans = new Set(programs.map((v) => v.id))
+  if (plans.size !== programs.length || !plans.has(p.person.programId)) throw new Error('训练模板缺失或重名')
+  const check = (id: string) => {
+    if (!Object.hasOwn(lib.exercise, id)) throw new Error('找不到动作 ' + id)
+  }
+  for (const plan of p.programs) for (const d of plan.days) for (const item of d.items) check(item.exerciseId)
+  for (const fav of p.favorites)
+    if (
+      !Object.hasOwn(lib.exercise, fav) &&
+      !Object.hasOwn(lib.machine, fav) &&
+      !Object.hasOwn(lib.food, fav)
+    )
+      throw new Error('无效收藏 ' + fav)
+  for (const d of p.days) {
+    const target = programs.find((item) => item.id === (d.programId ?? p.person.programId))
+    if (d.sessionIndex !== undefined && target && d.sessionIndex >= target.days.length)
+      throw new Error('计划日索引越界 ' + d.date)
+    if (d.programId && !plans.has(d.programId)) throw new Error('找不到日期对应的训练计划 ' + d.date)
+    for (const item of d.sets) check(item.exerciseId)
+    for (const [from, to] of Object.entries(d.substitutions ?? {})) {
+      check(from)
+      check(to)
+    }
+    for (const entry of d.meals)
+      if (!Object.hasOwn(lib.food, entry.foodId)) throw new Error('找不到食材 ' + entry.foodId)
+  }
+  p.days.sort((a, b) => a.date.localeCompare(b.date))
+  return p
+}
+export function backupJSON(profile: Profile, mode?: Mode) {
+  return JSON.stringify({
+    format: 'forma-backup',
+    mode,
+    version: 1,
+    savedAt: new Date().toISOString(),
+    profile,
+  })
+}
+export function parseBackup(raw: string, lib: Library) {
+  const data: unknown = JSON.parse(raw.replace(/^\uFEFF/, ''))
+  if (data && typeof data === 'object' && 'format' in data) {
+    const parsed = BackupSchema.safeParse(data)
+    if (!parsed.success)
+      throw new Error('请使用完整的 FORMA v1 备份，错误位置 ' + parsed.error.issues[0].path.join('.'))
+    return validProfile(parsed.data.profile, lib)
+  }
+  return validProfile(data, lib)
+}
+export function pref(key: string) {
+  try {
+    return localStorage.getItem(namespace + key)
+  } catch {
+    return null
+  }
+}
+export function remember(key: string, value: string) {
+  try {
+    localStorage.setItem(namespace + key, value)
+    return true
+  } catch {
+    return false
+  }
+}
+export async function readLocal(mode: Mode, lib: Library) {
+  const entry = localStorage.getItem(storageKey(mode))
+  if (!entry) return
+  const data = entry.startsWith(prefix) ? await archive<string>(entry, 'get') : entry
+  if (!data) throw new Error('离线照片档案不可读')
+  return validProfile(JSON.parse(data), lib)
+}
+export async function saveLocal(mode: Mode, profile?: Profile) {
+  const key = storageKey(mode),
+    prior = localStorage.getItem(key)
+  if (!profile) localStorage.removeItem(key)
+  else {
+    const value = JSON.stringify(profile)
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      const dest = prefix + mode + '-' + crypto.randomUUID()
+      await archive(dest, 'put', value)
+      try {
+        localStorage.setItem(key, dest)
+      } catch (err) {
+        await archive(dest, 'delete')
+        throw err
+      }
+    }
+  }
+  if (prior?.startsWith(prefix)) {
+    try {
+      await archive(prior, 'delete')
+    } catch (e) {
+      if (!profile) localStorage.setItem(key, prior)
+      throw e
+    }
+  }
+}
+export function exportBackup(profile: Profile, mode: Mode) {
+  const a = document.createElement('a')
+  const url = URL.createObjectURL(new Blob([backupJSON(profile, mode)], { type: 'application/json' }))
+  a.href = url
+  a.download = 'FORMA-' + mode + '-' + new Date().toISOString().slice(0, 10) + '.json'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}

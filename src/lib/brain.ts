@@ -1,0 +1,382 @@
+import type { Advice, Brain, Library, Profile, Measurements } from '@/types'
+import { joints } from '@/types'
+import { addDays, clamp, diffDays, fmt, getDay, lastWeight, mean, signed, windowDays } from './time'
+import { intakeFor, targetsFor } from './diet'
+import { kgSlope, weightSeries } from './physique'
+import { compareStrength, safeSwaps, sessionFor, weeklyLoads } from './training'
+
+export function targetAt(profile: Profile, date: string, lib: Library) {
+  const fat =
+    profile.days
+      .filter((d) => d.date <= date && d.bodyFat !== undefined)
+      .sort((a, b) => b.date.localeCompare(a.date))[0]?.bodyFat ?? profile.person.bodyFat
+  return targetsFor(
+    { ...profile.person, bodyFat: fat },
+    lastWeight(profile, date),
+    sessionFor(profile, date, lib).dayType,
+    getDay(profile, date).phase ?? profile.person.phase,
+  )
+}
+export function assess(profile: Profile, date: string, lib: Library): Brain {
+  const { person } = profile,
+    day = getDay(profile, date)
+  const { plan, session, sessionIndex, dayType } = sessionFor(profile, date, lib)
+  const phase = day.phase ?? person.phase
+  const weight = lastWeight(profile, date)
+  const week = Math.max(1, Math.floor(diffDays(date, person.start) / 7) + 1),
+    daysLeft = diffDays(person.show, date)
+  const days14 = windowDays(profile, date, 14),
+    days7 = windowDays(profile, date, 7),
+    prior = days14.filter((d) => d.date < addDays(date, -6))
+  const history = profile.days.filter((d) => d.date <= date).sort((a, b) => a.date.localeCompare(b.date))
+  const measured = history.reduce<Measurements>((v, d) => ({ ...v, ...d.measurements }), {})
+  const waists = days14.filter((d) => d.measurements?.waist !== undefined)
+  const waistDelta =
+    waists.length >= 2 && diffDays(waists.at(-1)!.date, waists[0].date) >= 5
+      ? waists.at(-1)!.measurements!.waist! - waists[0].measurements!.waist!
+      : undefined
+  const series = weightSeries(history, date, 112),
+    avg = series.at(-1)?.avg,
+    previousAvg = series.at(-8)?.avg
+  const rate =
+    avg && previousAvg && series.at(-1)!.count >= 4 && series.at(-8)!.count >= 4
+      ? (avg / previousAvg - 1) * 100
+      : undefined
+  const slope = kgSlope(days7)
+  const { strength, rirDelta } = compareStrength(days7, prior)
+  const volume = weeklyLoads(days7, prior, lib, person)
+  const target = targetAt(profile, date, lib),
+    intake = intakeFor(day, lib)
+  const meals = days7.filter((d) => intakeFor(d, lib) !== undefined)
+  const adherentDays = meals.filter((d) => {
+    const n = intakeFor(d, lib)!
+    const t = targetAt(profile, d.date, lib)
+    return Math.abs(n.kcal / t.kcal - 1) <= 0.1 && n.protein >= 0.9 * t.protein
+  }).length
+  const loggedMeals = meals.length,
+    adherence = loggedMeals ? (100 * adherentDays) / loggedMeals : undefined
+  const sleep = mean(days7.map((d) => d.recovery?.sleep)),
+    steps = mean(days7.map((d) => d.recovery?.steps))
+  const oldSteps = mean(prior.map((d) => d.recovery?.steps))
+  const stepCoverage = [prior, days7].every(
+    (arr) => arr.filter((d) => d.recovery?.steps !== undefined).length >= 4,
+  )
+  const ten = windowDays(profile, date, 10),
+    trend = kgSlope(ten)
+  const plateau =
+    phase === '备赛' &&
+    trend !== undefined &&
+    ten.filter((d) => d.weight !== undefined).length === 10 &&
+    Math.abs((trend * 7) / weight) < 0.0015 &&
+    rate !== undefined &&
+    Math.abs(rate) < 0.3 &&
+    !(waistDelta !== undefined && waistDelta <= -0.5)
+  const r = day.recovery,
+    health = day.health
+  const soreJoints = joints.filter((j) => (r?.pain?.[j] ?? 0) > 0)
+  const pain = Math.max(0, ...soreJoints.map((j) => r?.pain?.[j] ?? 0))
+  const alertBP = (health?.sbp ?? 0) >= 180 || (health?.dbp ?? 0) >= 120
+  const lowGlucose = (health?.glucose ?? 5) < 3.9
+  const redFlag = alertBP || lowGlucose
+  const pause = redFlag || pain >= 7 || (r?.sleep ?? 8) < 4 || (r?.fatigue === 5 && (r?.quality ?? 5) <= 2)
+  const observed = [r?.sleep, r?.quality, r?.stress, r?.soreness, r?.fatigue, r?.pain].filter(
+    (x) => x !== undefined,
+  ).length
+  const confidence =
+    observed === 0
+      ? '待记录'
+      : observed >= 5 && r?.sleep !== undefined && r?.pain !== undefined
+        ? '充足'
+        : '有限'
+  const reasons: string[] = []
+  let readiness = 100
+  function take(points: number, text: string) {
+    if (points > 0) {
+      readiness -= points
+      reasons.push(text + ' −' + points)
+    }
+  }
+  take((6 - observed) * 4, '恢复信息不全')
+  if (r?.sleep !== undefined) take(Math.max(0, Math.round((7.5 - r.sleep) * 9)), '睡眠时长')
+  take((4 - (r?.quality ?? 4)) * 4, '睡眠质量')
+  take(((r?.stress ?? 2) - 2) * 4, '压力')
+  take(((r?.fatigue ?? 2) - 2) * 6, '疲劳')
+  take(((r?.soreness ?? 2) - 2) * 4, '酸痛')
+  take(pain * 5, '关节不适')
+  take((strength ?? 0) < -5 ? 8 : 0, '力量下降')
+  take((rate ?? 0) < -1 ? 8 : 0, '掉重过快')
+  take(volume.some((v) => v.sets >= v.mrv) ? 10 : 0, '周容量偏高')
+  take(loggedMeals >= 4 && (adherence ?? 100) < 60 ? 5 : 0, '饮食偏差')
+  take(redFlag ? 100 : 0, '需要处理健康读数')
+  const recentFatigue = days7.filter((d) => (d.recovery?.fatigue ?? 0) >= 4).length
+  const deload =
+    pause ||
+    readiness < 60 ||
+    pain >= 4 ||
+    recentFatigue >= 3 ||
+    ((strength ?? 0) < -5 && ((sleep ?? 8) < 7 || (rirDelta ?? 0) < -1)) ||
+    volume.some((v) => v.sets >= v.mrv)
+  readiness = clamp(
+    readiness,
+    0,
+    pause ? 25 : deload ? 59 : confidence === '待记录' ? 65 : confidence === '有限' ? 80 : 100,
+  )
+  const readinessText = pause
+    ? '暂停训练'
+    : dayType === '休息'
+      ? '按计划休息'
+      : deload
+        ? '减量保状态'
+        : confidence === '待记录'
+          ? '先做恢复打卡'
+          : phase === '巅峰周'
+            ? '轻练保状态'
+            : soreJoints.length
+              ? '绕开不适部位'
+              : readiness >= 88 && person.years >= 1
+                ? '可尝试进阶'
+                : '正常按表练'
+  const swaps = safeSwaps(
+    session.items.map((i) => i.exerciseId),
+    soreJoints,
+    lib,
+  )
+  const alerts: Advice[] = []
+  const add = (a: Advice) => alerts.push(a)
+  if (alertBP)
+    add({
+      key: 'bp',
+      title: '暂停训练并复测血压',
+      simple:
+        '如有胸痛、呼吸困难、视力或说话异常、无力等症状，立即联系当地急救。无症状时安静至少 1 分钟再测，仍高请尽快联系医生。',
+      science: '收缩压 ≥180 或舒张压 ≥120 mmHg 触发保守拦截。单次测量不能确诊，不自行调整用药。',
+      tone: 'red',
+      to: 'health',
+    })
+  if (lowGlucose)
+    add({
+      key: 'glucose',
+      title: '先处理低血糖风险',
+      simple: '先停练，按个人低血糖处理方案复测并联系医护。意识不清或无法吞咽时立即呼叫急救，不要喂食。',
+      science: '今日空腹血糖低于 3.9 mmol/L，优先核对单位与测量情况。',
+      tone: 'red',
+      to: 'health',
+    })
+  if (soreJoints.length)
+    add({
+      key: 'joint',
+      title: soreJoints.join('、') + '需要留意',
+      simple: pause
+        ? '先停练，明显疼痛、外伤或活动受限时及时就医。'
+        : '先跳过引起不适的动作。' +
+          (swaps.length
+            ? '可试 ' + swaps[0].to.name + '，空载仍痛就停。'
+            : '无痛范围内活动，持续不适请找专业人员评估。'),
+      science: '今日最高不适 ' + pain + '/10。按动作风险标签和主练肌群匹配，仅保留不涉及已报不适的候选。',
+      tone: 'red',
+      to: 'workout',
+    })
+  if (confidence === '待记录' && !pause)
+    add({
+      key: 'check',
+      title: '先了解今天的状态',
+      simple: '先记昨晚睡了多久、累不累、哪里疼，再决定今天练多重。',
+      science: '缺少当日恢复资料，战备分暂时封顶 65。这个分数是训练提示，不能判断身体是否健康。',
+      tone: 'blue',
+      to: 'recovery',
+    })
+  if (deload && !redFlag)
+    add({
+      key: 'deload',
+      title: pause ? '把恢复放在第一位' : '安排减载',
+      simple: pause
+        ? '今天先停练。休息并复查睡眠和不适，持续异常请咨询专业人士。'
+        : '本周先减掉约三分之一的工作组，每组留 3 次余力，睡好再评估。',
+      science:
+        '近 7 天高疲劳 ' +
+        recentFatigue +
+        ' 天，均睡 ' +
+        fmt(sleep) +
+        ' 小时，同动作估算力量变化 ' +
+        signed(strength) +
+        '%。' +
+        reasons.join('，'),
+      tone: 'gold',
+      to: 'recovery',
+    })
+  if (target.protected)
+    add({
+      key: 'protect',
+      title: '暂缓自动减脂',
+      simple: '先维持规律饮食，别继续减餐。和运动营养师核对体重、恢复与实际能量需要。',
+      science: '年龄、体重指数或体脂估值超出自动减脂的适用范围。体脂目测误差较大，系统关闭自动热量缺口。',
+      tone: 'gold',
+      to: 'nutrition',
+    })
+  if ((rate ?? 0) < -1)
+    add({
+      key: 'fast',
+      title: '本周体重降得偏快',
+      simple: '先别加有氧或减餐。恢复平时的饮水和餐量，连续看 3 天晨重和训练表现。',
+      science:
+        '两周均重变化 ' +
+        signed(rate, 2) +
+        '%，同动作力量变化 ' +
+        signed(strength) +
+        '%。超过每周 1% 时应留意瘦体重风险，也可能是水分和糖原波动。',
+      tone: 'gold',
+      to: 'nutrition',
+    })
+  if (plateau && !target.protected && !deload && daysLeft > 7) {
+    const foodOK = loggedMeals >= 6 && (adherence ?? 0) >= 80
+    const stable = stepCoverage && oldSteps && steps !== undefined && Math.abs(steps / oldSteps - 1) <= 0.1
+    const action = !foodOK
+      ? '把漏记的零食、用油和饮料补齐，先连续记满一周。'
+      : !stepCoverage
+        ? '补记一周步数和腰围，先别改餐。'
+        : !stable
+          ? '先把日均活动恢复到上周的水平，暂时不动餐量。'
+          : (steps ?? 0) < 10000
+            ? '每天轻松多走 800 步，餐量不动，7 天后复查。'
+            : '活动量已经不低。先核对份量，营养师确认摄入充足后，可只在休息日少 15 克碳水，7 天后再评估。'
+    add({
+      key: 'plateau',
+      title: '体重趋稳，先看执行',
+      simple: action,
+      science:
+        '10 天晨重斜率 ' +
+        signed(trend, 3) +
+        ' kg/天，周均变化 ' +
+        signed(rate, 2) +
+        '%，腰围变化 ' +
+        signed(waistDelta) +
+        ' cm。饮食达标 ' +
+        fmt(adherence, 0) +
+        '%，日均 ' +
+        fmt(steps, 0) +
+        ' 步。只调整一个变量。',
+      tone: 'gold',
+      to: 'coach',
+    })
+  }
+  const high = volume.filter((v) => v.sets > v.mav).sort((a, b) => b.sets / b.mrv - a.sets / a.mrv)[0]
+  if (high)
+    add({
+      key: 'excess',
+      title: high.muscle + '训练量偏高',
+      simple: high.muscle + '这周练得多，先撤掉最后一个加练动作，等恢复后再看。',
+      science:
+        '当前 ' +
+        high.sets +
+        ' 组，MAV 上沿参考 ' +
+        high.mav +
+        ' 组，MRV 观察线 ' +
+        high.mrv +
+        ' 组。个人恢复能力会变化。',
+      tone: high.tone,
+      to: 'programs',
+    })
+  const trained = days7.filter((d) => d.sets.some((s) => !s.warmup)).length
+  const low = volume
+    .filter((v) => v.sets < v.mev && ['胸', '背阔', '股四头', '中束', '腘绳'].includes(v.muscle))
+    .sort((a, b) => a.sets / a.mev - b.sets / b.mev)[0]
+  if (
+    low &&
+    trained >= Math.min(person.frequency, 3) &&
+    !deload &&
+    !soreJoints.length &&
+    phase !== '巅峰周' &&
+    (rate ?? 0) >= -1
+  ) {
+    const suggested =
+      lib.exercises.find((e) => e.muscle === low.muscle && e.level === '入门') ??
+      lib.exercises.find((e) => e.muscle === low.muscle)
+    if (suggested)
+      add({
+        key: 'low',
+        title: low.muscle + '本周练得少',
+        simple: '核对有没有漏记。确认恢复好后，下次做' + suggested.name + '可先补 1 组，留 2～3 次余力。',
+        science:
+          low.muscle +
+          '近 7 日直接工作组 ' +
+          low.sets +
+          '，低于起始 MEV 参考 ' +
+          low.mev +
+          '。复合动作的间接刺激未重复计入。',
+        tone: 'blue',
+        to: 'programs',
+      })
+  }
+  if (!pause && loggedMeals >= 4 && (adherence ?? 100) < 70)
+    add({
+      key: 'diet',
+      title: '先稳定餐量',
+      simple: '把主食称重方式固定，连续一周都用同一套生熟换算。每天先安排好蛋白质来源。',
+      science:
+        '有记录的 ' +
+        loggedMeals +
+        ' 天中，' +
+        adherentDays +
+        ' 天的热量落在目标 ±10% 且蛋白质达到目标 90%。漏记不作零摄入。',
+      tone: 'gold',
+      to: 'nutrition',
+    })
+  if (!alerts.length)
+    add({
+      key: 'steady',
+      title: dayType === '休息' ? '留一天恢复' : '节奏稳定',
+      simple:
+        dayType === '休息'
+          ? '照常吃饭，散步放松。明天再看状态。'
+          : '按今天的计划练。热身顺利，再按上次成绩决定是否多做 1 次。',
+      science:
+        '战备 ' +
+        readiness +
+        ' 分，周均体重变化 ' +
+        signed(rate, 2) +
+        '%，可比动作估算力量变化 ' +
+        signed(strength) +
+        '%。缺失指标不参与趋势推断。',
+      tone: 'green',
+      to: dayType === '休息' ? 'recovery' : 'workout',
+    })
+  return {
+    plan,
+    session,
+    sessionIndex,
+    dayType,
+    phase,
+    week,
+    daysLeft,
+    weight,
+    series,
+    avg,
+    previousAvg,
+    rate,
+    slope,
+    waistDelta,
+    measured,
+    strength,
+    rirDelta,
+    adherence,
+    loggedMeals,
+    adherentDays,
+    volume,
+    sleep,
+    steps,
+    target,
+    intake,
+    readiness,
+    confidence,
+    readinessText,
+    reasons,
+    alerts,
+    deload,
+    pause,
+    plateau,
+    soreJoints,
+    swaps,
+    days7,
+    days14,
+  }
+}
