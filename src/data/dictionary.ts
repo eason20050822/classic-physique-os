@@ -1,7 +1,9 @@
+import { guideTerms } from './guide-terms'
 import { extraTerms } from './terms'
 import { fieldTerms } from './terminology'
 
 export const dictionary: Record<string, string> = {
+  ...guideTerms,
   ...extraTerms,
   ...fieldTerms,
   RIR: '一组结束后还能规范做几次。RIR 2 就是还能做两次时收手。',

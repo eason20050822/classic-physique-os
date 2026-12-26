@@ -1,4 +1,6 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
+import { topDialog, subscribeDialog } from '@/ui/dialogStack'
 import type { ComponentType, ReactNode } from 'react'
 import { AlertCircle, CheckCircle2, RefreshCw, Download, X } from 'lucide-react'
 import { Button, GlossLayer } from '@/ui'
@@ -21,6 +23,7 @@ type Sheet = 'quick' | 'search' | 'onboard' | 'profile' | 'calendar' | 'chat' | 
 type Message = { message: string; tone: Tone }
 function Toast() {
   const [flash, show] = useState<Message>()
+  const layer = useSyncExternalStore(subscribeDialog, topDialog)
   useEffect(() => {
     let timer = 0
     const receive = (event: Event) => {
@@ -37,14 +40,15 @@ function Toast() {
   }, [])
   if (!flash) return null
   const Icon = flash.tone === 'green' ? CheckCircle2 : AlertCircle
-  return (
+  return createPortal(
     <div className={'feedback tone-' + flash.tone} role={flash.tone === 'red' ? 'alert' : 'status'}>
       <Icon size={18} />
       <span>{flash.message}</span>
       <button onClick={() => show(undefined)} aria-label="收起提示">
         <X size={16} />
       </button>
-    </div>
+    </div>,
+    layer ?? document.body,
   )
 }
 function Recovery({ warning }: { warning: string }) {

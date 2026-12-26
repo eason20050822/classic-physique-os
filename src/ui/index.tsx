@@ -5,6 +5,8 @@ import { Check, ChevronDown, FlaskConical, X } from 'lucide-react'
 import type { Advice, Tone } from '@/types'
 import { navigate, useApp } from '@/state'
 import { clamp } from '@/lib/time'
+import { Gloss } from './terms'
+import { showDialog } from './dialogStack'
 export { Gloss, Term, GlossLayer } from './terms'
 export function Card({
   children,
@@ -83,11 +85,25 @@ export function Progress({
 }
 export function Science({ children, label = '专业依据' }: { children: ReactNode; label?: ReactNode }) {
   const { pro } = useApp()
-  const [manual, setManual] = useState<{ basis: boolean; open: boolean }>()
-  const isOpen = manual?.basis === pro ? manual.open : pro
+  return (
+    <ScientificNote key={Number(pro)} initial={pro} label={label}>
+      {children}
+    </ScientificNote>
+  )
+}
+function ScientificNote({
+  initial,
+  label,
+  children,
+}: {
+  initial: boolean
+  label: ReactNode
+  children: ReactNode
+}) {
+  const [isOpen, setOpen] = useState(initial)
   return (
     <div className="science">
-      <button type="button" aria-expanded={isOpen} onClick={() => setManual({ basis: pro, open: !isOpen })}>
+      <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
         <FlaskConical size={15} />
         {label}
         <ChevronDown size={14} />
@@ -108,8 +124,12 @@ export function Insight({ advice, link = false }: { advice: Advice; link?: boole
           </Button>
         )}
       </div>
-      <p>{simple}</p>
-      <Science>{science}</Science>
+      <p>
+        <Gloss>{simple}</Gloss>
+      </p>
+      <Science>
+        <Gloss>{science}</Gloss>
+      </Science>
     </article>
   )
 }
@@ -205,13 +225,7 @@ export function Modal({
   useEffect(() => {
     const el = dialog.current
     if (!el || !open) return
-    el.showModal()
-    const restore = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      el.close()
-      document.body.style.overflow = restore
-    }
+    return showDialog(el)
   }, [open])
   if (!open) return null
   return createPortal(

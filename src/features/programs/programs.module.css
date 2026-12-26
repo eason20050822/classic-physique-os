@@ -1,0 +1,676 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(286px, 28%) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.layout,
+.planName,
+.preview,
+.distribution,
+.instructions,
+.directory {
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  container: program-detail / inline-size;
+}
+
+.mobileBar,
+.mobileLabel {
+  display: none;
+}
+
+.directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.directory > div:first-child {
+  display: flex;
+  width: 100%;
+}
+
+.directory > div:first-child button {
+  padding-inline: 6px;
+}
+
+.search {
+  position: relative;
+  min-width: 0;
+}
+
+.search > svg {
+  position: absolute;
+  top: 13px;
+  left: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search input[type='search'] {
+  padding-left: 37px;
+}
+
+.planList {
+  display: grid;
+  gap: 3px;
+  max-height: 706px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  margin: -4px;
+}
+
+.planList button {
+  text-align: left;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 11px 10px 11px 13px;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+}
+
+.planList button:hover {
+  background: var(--surface);
+}
+
+.planList button[aria-pressed='true'] {
+  background: #e6c27f0e;
+  border-color: #e6c27f52;
+  color: var(--gold-hi);
+}
+
+.planList button > svg {
+  color: var(--dim);
+}
+
+.planList button[aria-pressed='true'] > svg {
+  color: var(--gold);
+}
+
+.planList strong {
+  display: block;
+  line-height: 1.48;
+  font-size: 0.9375rem;
+  font-weight: 580;
+}
+
+.planList small,
+.planList small > span,
+.status,
+.status span,
+.back,
+.metrics button > span,
+.caution {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.planList small {
+  margin-top: 4px;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+}
+
+.planList small > span {
+  gap: 3px;
+}
+
+.heading,
+.sessionHeading,
+.identity,
+.planActions,
+.dialogActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.heading,
+.sessionHeading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.heading > div:first-child,
+.identity {
+  flex: 1 1 222px;
+  min-width: 0;
+}
+
+.heading h2 {
+  font-size: 1.42rem;
+  letter-spacing: -0.02em;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  color: var(--gold);
+}
+
+.planActions,
+.dialogActions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.planActions button {
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+.planActions .remove {
+  color: var(--red);
+  width: 44px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+  margin: 19px 0 15px;
+}
+
+.metrics > * {
+  text-align: left;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.metrics > * + * {
+  padding-left: clamp(16px, 4cqi, 37px);
+  border-left: 1px solid var(--line);
+}
+
+.metrics > * > span {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.metrics > * > div {
+  font-size: 0.875rem;
+  color: var(--muted);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.metrics b {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.metrics button > span,
+.metrics button b {
+  color: var(--gold);
+}
+
+.metrics button:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.intro > p {
+  line-height: 1.72;
+  white-space: pre-line;
+}
+
+.intro p + p,
+.intro + p {
+  margin-top: 8px;
+}
+
+.intro > div {
+  margin-top: 4px;
+}
+
+.back {
+  max-width: 100%;
+  text-align: left;
+  min-height: 44px;
+  color: var(--muted);
+  margin: 4px 0 -10px;
+  gap: 7px;
+  font-size: 0.875rem;
+}
+
+.back:hover {
+  color: var(--gold);
+}
+
+.dayStrip {
+  display: grid;
+  gap: clamp(4px, 1cqi, 9px);
+  min-width: 0;
+}
+
+.dayStrip button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  min-height: 67px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: #d2d4d9;
+  gap: 2px;
+  font-size: 0.875rem;
+}
+
+.dayStrip button b {
+  font-size: 1.32rem;
+  font-family: var(--display);
+  line-height: 1.16;
+}
+
+.dayStrip button[data-rest='true'] {
+  color: var(--muted);
+  background: #131416;
+  border-style: dashed;
+}
+
+.dayStrip button:hover {
+  color: var(--gold);
+  border-color: var(--gold-dark);
+}
+
+.dayStrip button[aria-current='step']::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+.dayStrip button[aria-pressed='true'] {
+  background: var(--gold);
+  color: #251c0c;
+  border: 1px solid var(--gold);
+  font-weight: 600;
+}
+
+.dayStrip button[aria-current='step'][aria-pressed='true']::after {
+  background: #256046;
+}
+
+.sessionHeading {
+  margin: 23px 0 15px;
+}
+
+.picture {
+  width: 54px;
+  flex: none;
+  align-self: center;
+}
+
+.identity > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.identity h3 {
+  font-size: 1.0625rem;
+}
+
+.identity p {
+  margin-top: 3px;
+}
+
+.notice,
+.caution,
+.tip {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  margin: 0 0 10px;
+}
+
+.caution {
+  color: var(--red);
+}
+
+.tip {
+  margin: 12px 0 0;
+}
+
+.tableHead,
+.movements button {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(124px, 1fr) minmax(48px, 0.42fr) minmax(70px, 0.58fr) 18px;
+  padding-inline: 8px;
+}
+
+.tableHead {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  background: var(--surface);
+  padding-block: 8px;
+  border-radius: 8px;
+}
+
+.movements li + li {
+  border-top: 1px solid var(--line);
+}
+
+.movements button {
+  width: 100%;
+  text-align: left;
+  font-size: 0.875rem;
+  padding-block: 11px;
+  border-radius: 8px;
+  min-height: 64px;
+}
+
+.movements button:hover {
+  background: var(--surface);
+}
+
+.movements button > svg,
+.exerciseName > b {
+  color: var(--dim);
+}
+
+.exerciseName {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.exerciseName > b {
+  font: 600 1.125rem/1 var(--display);
+}
+
+.exerciseName strong {
+  display: block;
+  font-size: 0.975rem;
+  font-weight: 560;
+}
+
+.prescription,
+.rest > svg,
+.movements button:hover > svg {
+  color: var(--gold);
+}
+
+.rest {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--muted);
+  background: #101113;
+  padding: 30px 12px;
+  border-radius: 12px;
+}
+
+.cue,
+.preview {
+  background: #101113;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.cue p + p,
+.explainer p + p {
+  margin-top: 8px;
+}
+
+.instructions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.instructions dt {
+  color: var(--muted);
+}
+
+.distribution {
+  display: grid;
+  gap: 10px;
+}
+
+.distribution li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 54px minmax(0, 1fr) 68px;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+
+.distribution li > div {
+  height: 7px;
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.distribution i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+}
+
+.distribution strong {
+  text-align: right;
+  font-weight: 520;
+}
+
+.preview {
+  display: grid;
+  gap: 12px;
+}
+
+.preview > div {
+  display: grid;
+  grid-template-columns: 115px 59px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.preview > div:first-of-type {
+  color: var(--gold);
+}
+
+.explainer {
+  font-size: 0.9375rem;
+  color: #ced0d4;
+}
+
+.dialogActions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 1140px) {
+  .layout {
+    grid-template-columns: minmax(242px, 30%) minmax(0, 1fr);
+  }
+  .shelf {
+    padding: 14px;
+  }
+  .shelf > div:first-child button {
+    padding-inline: 8px;
+  }
+  .planList button {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .shelf {
+    display: none;
+  }
+  .mobileBar {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mobileBar button {
+    padding-inline: 10px;
+  }
+  .planList {
+    max-height: 60dvh;
+  }
+  .dayStrip {
+    gap: 4px;
+  }
+  .dayStrip button {
+    min-height: 58px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+  }
+  .dayStrip button[aria-current='step']::after {
+    top: 4px;
+    right: 4px;
+    width: 5px;
+    height: 5px;
+  }
+  .dayStrip button b {
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-width: 460px) {
+  .preview > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+  }
+  .preview strong {
+    grid-column: 1 / -1;
+  }
+}
+
+@container program-detail (max-width: 580px) {
+  .heading h2 {
+    font-size: 1.25rem;
+  }
+  .planActions {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .planActions:has(.remove) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+  .planActions:has(.remove) button:first-child {
+    grid-column: 1 / -1;
+  }
+  .planActions button {
+    padding-inline: 6px;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr 1.32fr;
+    margin: 15px 0 12px;
+    padding-block: 12px;
+  }
+  .metrics > * + * {
+    padding-left: 10px;
+  }
+  .metrics button > span,
+  .metrics > * > div {
+    gap: 3px;
+  }
+  .metrics b {
+    font-size: 1.8125rem;
+  }
+  .identity {
+    gap: 10px;
+    flex-basis: 155px;
+  }
+  .sessionHeading {
+    margin-top: 18px;
+    gap: 9px;
+  }
+  .sessionHeading button {
+    padding-inline: 8px;
+    font-size: 0.875rem;
+    gap: 4px;
+  }
+  .sessionHeading button > svg:first-child {
+    display: none;
+  }
+  .picture {
+    width: 45px;
+    border-radius: 9px;
+  }
+  .tableHead,
+  .exerciseName small {
+    display: none;
+  }
+  .mobileLabel {
+    display: inline;
+  }
+  .movements {
+    border-top: 1px solid var(--line);
+  }
+  .movements button {
+    display: flex;
+    flex-wrap: wrap;
+    position: relative;
+    gap: 3px 12px;
+    font-size: 0.8125rem;
+    padding-inline: 28px 12px;
+    color: #c7c9cf;
+  }
+  .movements button > svg {
+    position: absolute;
+    top: calc(50% - 9px);
+    right: 0;
+  }
+  .exerciseName {
+    flex: 1 1 100%;
+    margin-left: -28px;
+    color: var(--text);
+  }
+  .exerciseName strong {
+    font-size: 1rem;
+  }
+}
+
+@container program-detail (max-width: 359px) {
+  .metrics > * + * {
+    padding-left: 7px;
+  }
+  .movements button {
+    padding-right: 0;
+    column-gap: 8px;
+  }
+  .exerciseName {
+    padding-right: 18px;
+  }
+  .movements button > svg {
+    top: 15px;
+  }
+}

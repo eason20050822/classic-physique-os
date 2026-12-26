@@ -1,0 +1,372 @@
+.editor {
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin-top: -8px;
+}
+
+.description summary,
+.description summary > span,
+.addDays,
+.dayHeader,
+.dayActions,
+.rowActions,
+.targetActions,
+.saveActions,
+.editorFooter > div,
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.description summary,
+.dayHeader,
+.editorFooter > div {
+  justify-content: space-between;
+}
+
+.description summary {
+  list-style: none;
+  color: #c9cbd0;
+  font-size: 0.875rem;
+  min-height: 42px;
+  border-radius: 7px;
+}
+
+.description summary > span {
+  gap: 4px;
+}
+
+.description summary::-webkit-details-marker {
+  display: none;
+}
+
+.description[open] svg {
+  transform: rotate(180deg);
+}
+
+.cycle,
+.daySection,
+.targetBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.cycle {
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+.daySection {
+  padding-top: 4px;
+}
+
+.dayHeader,
+.editorFooter > div,
+.targetActions {
+  flex-wrap: wrap;
+}
+
+.dayActions,
+.rowActions {
+  gap: 3px;
+}
+
+.dayActions button,
+.rowActions button {
+  min-width: 42px;
+  min-height: 44px;
+  padding: 6px 9px;
+  color: #c9cbd0;
+  font-size: 0.875rem;
+  gap: 5px;
+}
+
+.dayActions button:last-child,
+.rowActions button:last-child {
+  color: var(--red);
+}
+
+.dayActions button:disabled,
+.rowActions button:disabled {
+  opacity: 0.32;
+}
+
+.dayActions button > svg,
+.rowActions button > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dayFields,
+.searchBar,
+.targetRange,
+.targetRest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 134px;
+  align-items: end;
+  gap: 12px;
+}
+
+.blank {
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 11px;
+  padding: 24px 13px;
+  font-size: 0.875rem;
+}
+
+.editRows:empty {
+  display: none;
+}
+
+.editRows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+  scroll-margin-block: 88px 138px;
+}
+
+.editTarget,
+.matches button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 25px minmax(0, 1fr);
+  gap: 8px;
+  text-align: left;
+  border-radius: 9px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 6px;
+  min-height: 52px;
+}
+
+.editTarget:hover,
+.matches button:enabled:hover {
+  background: var(--surface);
+}
+
+.editTarget > b {
+  color: var(--gold);
+  font: 600 1.125rem/1 var(--display);
+}
+
+.editTarget strong,
+.matches strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 560;
+}
+
+.editTarget svg,
+.matches button > svg {
+  color: var(--muted);
+}
+
+.editTarget:hover svg,
+.matches button:enabled > svg:last-child {
+  color: var(--gold);
+}
+
+.editorFooter {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  padding: 12px var(--pad);
+  margin: 2px calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 0.875rem;
+}
+
+.editorFooter > p {
+  margin-bottom: 8px;
+}
+
+.feedback {
+  gap: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.feedback svg {
+  color: var(--green);
+}
+
+.saveActions {
+  justify-content: flex-end;
+}
+
+.matches {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  margin: -4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: min(46dvh, 430px);
+  min-height: 116px;
+}
+
+.matches button {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 11px 10px;
+  flex: none;
+  background-color: #101113;
+}
+
+.matches small {
+  display: block;
+  margin-top: 2px;
+}
+
+.swapHint {
+  font-size: 0.875rem;
+  color: var(--gold);
+  margin-top: 8px;
+}
+
+.targetRange {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.targetRest {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.targetBlock {
+  gap: 7px;
+}
+
+.targetBlock input[aria-invalid='true'] {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px #ff897f12;
+}
+
+.targetActions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .searchBar {
+    grid-template-columns: minmax(0, 1fr) 115px;
+    gap: 8px;
+  }
+  .dayFields {
+    grid-template-columns: minmax(0, 1fr) 103px;
+    gap: 9px;
+  }
+  .editor {
+    gap: 10px;
+  }
+  .editorFooter {
+    padding-block: 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .daySection,
+  .cycle {
+    gap: 11px;
+  }
+  .editorFooter > div > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 9px;
+  }
+  .dayActions button,
+  .rowActions button {
+    min-width: 44px;
+  }
+  .targetRange {
+    gap: 8px;
+  }
+  .targetBlock input[type='number'] {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 580px) {
+  .editRows li {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    scroll-margin-bottom: 160px;
+  }
+  .editTarget {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 5px;
+    padding-inline: 0;
+  }
+  .addDays,
+  .dayActions,
+  .rowActions,
+  .saveActions {
+    width: 100%;
+  }
+  .addDays {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .addDays button {
+    padding-inline: 7px;
+  }
+  .dayActions,
+  .rowActions {
+    justify-content: space-between;
+    background: #101113;
+    border-radius: 10px;
+  }
+  .dayActions button,
+  .rowActions button {
+    flex: auto;
+    padding-inline: 4px;
+  }
+  .saveActions button:first-child {
+    flex: 1;
+  }
+  .saveActions button:last-child {
+    flex: 2;
+  }
+  .editorFooter > div > div:first-child {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+  }
+  .feedback:not(:has(svg)) {
+    display: none;
+  }
+  .targetActions button {
+    padding-inline: 9px;
+    flex: auto;
+  }
+}
+
+@media (max-width: 370px) {
+  .searchBar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .targetActions button {
+    gap: 4px;
+    padding-inline: 5px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-height: 510px) {
+  .editorFooter {
+    position: static;
+  }
+}

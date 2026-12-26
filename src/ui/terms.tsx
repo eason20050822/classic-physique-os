@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { clamp } from '@/lib/time'
+import { topDialog } from './dialogStack'
 import './terms.css'
 import { dictionary, regex, canonical } from '@/data/dictionary'
 export { dictionary }
@@ -21,7 +22,8 @@ function wordAt(e: MouseEvent) {
   const target = e.target
   if (
     !(target instanceof Element) ||
-    target.closest('a,button,select,textarea,input,svg,[data-no-terms]') ||
+    target.closest('select,textarea,input,svg,[data-no-terms]') ||
+    (e.type === 'click' && target.closest('a,button')) ||
     !target.closest('[data-terms]')
   )
     return
@@ -100,7 +102,7 @@ export function GlossLayer() {
   const width = Math.min(innerWidth - 24, 300)
   const top =
     rect.bottom + 156 < innerHeight ? { top: rect.bottom + 8 } : { bottom: innerHeight - rect.top + 8 }
-  const root = document.querySelector('dialog[open]:last-of-type') ?? document.body
+  const root = topDialog() ?? document.body
   return createPortal(
     <aside
       className="hint-bubble"

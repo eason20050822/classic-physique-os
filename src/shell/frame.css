@@ -133,3 +133,8 @@ html {
     --gutter: 12px;
   }
 }
+.modal > .feedback {
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: min(475px, calc(100vw - 42px));
+}
