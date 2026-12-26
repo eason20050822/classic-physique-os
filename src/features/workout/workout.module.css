@@ -1,0 +1,190 @@
+.page {
+  position: relative;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(286px, 0.46fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gap);
+  scroll-margin-top: 12px;
+}
+.logger {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.header > div {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+.header h2 button {
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  gap: 6px;
+  font-size: 1.375rem;
+  font-weight: 650;
+  min-height: 40px;
+  margin-top: -5px;
+  overflow-wrap: anywhere;
+}
+.header h2 button:hover,
+.header h2 svg {
+  color: var(--gold);
+}
+.header p span:first-child {
+  color: var(--gold);
+  font-weight: 550;
+}
+.header :global(.btn) {
+  padding-inline: 12px;
+  font-size: 0.875rem;
+}
+.guide {
+  padding: 12px 15px 8px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+}
+.guide > p {
+  line-height: 1.65;
+}
+.guide strong {
+  margin-inline-end: 0.6em;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+.guide :global(.science) {
+  margin-top: 2px;
+}
+.guide :global(.science) button {
+  font-size: 0.8125rem;
+  min-height: 32px;
+}
+.guide :global(.science-body) p + p {
+  margin-top: 6px;
+}
+.replaced,
+.noSwap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--gold);
+  font-size: 0.875rem;
+}
+.replaced :global(.btn),
+.noSwap :global(.btn) {
+  margin-left: auto;
+  padding: 4px 8px;
+  font-size: 0.875rem;
+  min-height: 40px;
+}
+.options {
+  display: grid;
+  gap: 8px;
+}
+.options button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.options button:hover {
+  border-color: #e6c27f77;
+  background: #e6c27f08;
+}
+.options strong {
+  display: block;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.options small {
+  display: block;
+  margin-top: 4px;
+}
+.options button svg {
+  color: var(--gold);
+}
+@media (max-width: 1140px) {
+  .layout {
+    grid-template-columns: minmax(260px, 0.46fr) minmax(0, 1fr);
+  }
+  .header h2 button {
+    font-size: 1.25rem;
+  }
+}
+@media (max-width: 760px) {
+  .page:has(input[type='number']:focus, textarea:focus) {
+    --workout-dock: static;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .header h2 button {
+    font-size: 1.1875rem;
+  }
+  .header :global(.btn) {
+    padding: 7px 10px;
+    min-height: 42px;
+  }
+  .header {
+    position: relative;
+    display: block;
+  }
+  .header h2 {
+    padding-right: 102px;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+  }
+  .header h2 button {
+    margin-top: 0;
+    min-height: 42px;
+  }
+  .header:not(:has(:global(.btn))) h2 {
+    padding-right: 0;
+  }
+  .header :global(.btn) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .header p {
+    margin-top: 4px;
+  }
+  .guide {
+    padding: 10px 12px 6px;
+  }
+  .guide > p {
+    font-size: 0.9375rem;
+  }
+  .logger {
+    gap: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .header :global(.btn) svg {
+    display: none;
+  }
+  .header h2 {
+    padding-right: 82px;
+  }
+}

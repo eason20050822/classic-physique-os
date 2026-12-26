@@ -48,7 +48,7 @@ export function startingValues(person: Person): Draft {
   }
 }
 
-function BodyOptions({ data, onChange }: { data: Draft; onChange: (patch: Partial<Draft>) => void }) {
+export function BodyOptions({ data, onChange }: { data: Draft; onChange: (patch: Partial<Draft>) => void }) {
   const male = data.sex === '男'
   const values = male ? [10, 17, 24, 32] : [19, 25, 32, 39]
   const bands = male ? ['7–13%', '14–20%', '21–27%', '28% 以上'] : ['16–22%', '23–28%', '29–35%', '36% 以上']

@@ -1,0 +1,1289 @@
+.page,
+.page > *,
+.page section,
+.dialogTitle {
+  min-width: 0;
+}
+.page {
+  gap: 16px;
+}
+.iconHeading,
+.dialogTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iconHeading svg {
+  color: var(--gold);
+}
+.photo {
+  display: block;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 12px;
+  background-color: var(--surface);
+  background-repeat: no-repeat;
+  background-size: 316% 316%;
+  box-shadow: inset 0 0 0 1px #ffffff0e;
+}
+.overview {
+  padding-top: 16px;
+  padding-bottom: 15px;
+}
+.overviewHead,
+.logActions,
+.mainStats,
+.meterValue,
+.cycle,
+.cycleSettings {
+  display: flex;
+  align-items: center;
+}
+.overviewHead {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+.logActions {
+  gap: 6px;
+}
+.readings {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(310px, 1fr);
+  gap: clamp(20px, 2.2vw, 38px);
+  align-items: stretch;
+  margin: 10px 0 18px;
+}
+.mainStats {
+  min-width: 0;
+  gap: clamp(18px, 2.3vw, 40px);
+}
+.dial {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(39%, 199px);
+}
+.dialPlot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 180 / 162;
+}
+.dial svg {
+  display: block;
+  width: 100%;
+}
+.dialText {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 53%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.dialText :global(.figure) {
+  color: var(--text);
+  font-size: clamp(2.4rem, 3.8vw, 3.4rem);
+  margin: 1px 0 3px;
+  font-weight: 600;
+}
+.dialCaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  color: var(--gold-hi);
+  font-size: 0.875rem;
+  text-align: center;
+  font-weight: 550;
+}
+.meters {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 17px;
+}
+.meterValue {
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+.meterValue > span:last-child,
+.waterNum {
+  white-space: nowrap;
+}
+.meterValue :global(.figure) {
+  font-size: 1.7rem;
+}
+.meterValue small,
+.waterNum small {
+  font-size: 0.875rem;
+}
+.water {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 1px solid var(--line);
+  padding-left: clamp(18px, 2.2vw, 36px);
+}
+.water .iconHeading svg {
+  color: var(--blue);
+}
+.water .editWater {
+  margin-right: -8px;
+}
+.water .editWater svg {
+  width: 15px;
+  height: 15px;
+}
+.waterActions {
+  margin: 3px 0 10px;
+}
+.waterActions > div {
+  display: flex;
+  gap: 6px;
+}
+.waterActions button {
+  font-size: 0.875rem;
+  padding: 7px 12px;
+  min-height: 40px;
+  color: var(--blue);
+  background: #85b7ed0d;
+  border-color: #85b7ed36;
+}
+.waterNum :global(.figure) {
+  font-size: 2.15rem;
+}
+.minerals {
+  display: grid;
+  grid-template-columns: 0.94fr 1.16fr 0.9fr;
+  margin-top: 12px;
+  gap: 8px;
+}
+.minerals > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.minerals > div > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.minerals :global(.figure) {
+  font-size: 1.65rem;
+}
+.cycle {
+  border-top: 1px solid var(--line);
+  gap: 5px 18px;
+  padding-top: 14px;
+  flex-wrap: wrap;
+}
+.cycleSettings {
+  flex: auto;
+  gap: 10px 15px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.cycleSettings select {
+  width: auto;
+  min-height: 41px;
+  height: auto;
+  font-size: 0.875rem;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.cycle :global(.science) {
+  margin-top: 0;
+}
+.cycle :global(.science):has(button[aria-expanded='true']) {
+  flex: 1 1 100%;
+}
+.cycle :global(.science) button {
+  min-height: 40px;
+}
+.references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin: 7px 0;
+}
+.ref {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-size: 0.8125rem;
+  min-height: 32px;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 1px 15px 9px;
+  font-weight: 550;
+  font-size: 1rem;
+  color: var(--muted);
+}
+.tabs button::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 3px;
+}
+.tabs button:hover {
+  color: var(--text);
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--gold);
+}
+.tabs button[aria-pressed='true']::after {
+  background: currentColor;
+}
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(322px, 1fr);
+  grid-template-areas: 'ledger plan';
+  align-items: start;
+  gap: var(--gap);
+}
+.ledger {
+  grid-area: ledger;
+}
+.plannerWrap {
+  grid-area: plan;
+  min-width: 0;
+  scroll-margin-top: 10px;
+}
+.ledger .mobileMenuLink {
+  display: none;
+}
+.forecast {
+  color: #c5c7cd;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  margin-top: 7px;
+}
+.forecast strong {
+  color: var(--gold-hi);
+}
+.ledger :global(.block-title) {
+  margin-bottom: 12px;
+}
+.mealList {
+  container-type: inline-size;
+}
+.mealSlot {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.mealSlot:last-child {
+  padding-bottom: 0;
+}
+.mealHead,
+.mealToggle,
+.mealActions,
+.foodItem,
+.itemEdit {
+  display: flex;
+  align-items: center;
+}
+.mealHead {
+  gap: 10px;
+}
+.mealToggle {
+  text-align: left;
+  flex: 1;
+  gap: 14px;
+  min-height: 66px;
+  padding: 4px 0;
+  border-radius: 10px;
+}
+.mealToggle .photo,
+.blankPhoto {
+  width: 68px;
+  flex-shrink: 0;
+}
+.blankPhoto {
+  aspect-ratio: 1;
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.mealName {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.mealName > strong {
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mealToggle:hover strong,
+.mealSlot[data-expanded='true'] .mealName > strong {
+  color: var(--gold-hi);
+}
+.mealHead > button:last-child:not(.mealToggle) {
+  flex-shrink: 0;
+  min-height: 42px;
+}
+.eaten {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 79px;
+  justify-content: flex-end;
+  text-align: right;
+  color: var(--green);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.eaten small {
+  flex-basis: 100%;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--gold);
+}
+.chevron {
+  flex-shrink: 0;
+  color: var(--dim);
+}
+.mealSlot[data-expanded='true'] .chevron {
+  transform: rotate(180deg);
+  color: var(--gold);
+}
+.macroLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 13px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.macroLine > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.macroLine i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.breakdown {
+  margin: 10px 0 3px;
+  padding: 12px 15px;
+  background: #111215;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.breakdown > p {
+  margin-top: 9px;
+}
+.breakdown :global(.segments) {
+  background: var(--surface);
+}
+.foodItems {
+  margin-top: 9px;
+}
+.foodItem {
+  gap: 4px;
+  border-top: 1px solid var(--line);
+}
+.itemEdit {
+  gap: 5px;
+  flex: 1;
+  padding: 8px 2px;
+  min-height: 48px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  text-align: left;
+  border-radius: 7px;
+}
+.itemEdit span:first-child {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.itemEdit span:last-child {
+  display: inline-flex;
+  font-weight: 500;
+  align-items: center;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  gap: 6px;
+}
+.itemEdit svg,
+.foodItem > button:last-child:not(.itemEdit),
+.itemEdit:hover {
+  color: var(--gold);
+}
+.mealActions {
+  margin-top: 12px;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.totals {
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+.totals .macroLine {
+  margin-top: 4px;
+  color: #d1d3d6;
+}
+.foodItems .totals {
+  margin: 10px 0;
+}
+.deltas {
+  margin-top: 9px;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+@container (max-width: 495px) {
+  .mealName .macroLine {
+    display: none;
+  }
+  .mealToggle .photo,
+  .blankPhoto {
+    width: 53px;
+  }
+  .mealToggle {
+    gap: 10px;
+    min-height: 56px;
+  }
+  .mealHead {
+    gap: 6px;
+  }
+  .mealHead > button:last-child:not(.mealToggle) {
+    padding-inline: 8px;
+  }
+  .breakdown {
+    padding: 10px;
+  }
+}
+@container (max-width: 360px) {
+  .mealHead > button:last-child:not(.mealToggle) svg {
+    display: none;
+  }
+  .mealToggle {
+    gap: 7px;
+  }
+  .mealName > strong,
+  .itemEdit span:first-child {
+    font-size: 0.9375rem;
+  }
+  .mealHead > button:last-child:not(.mealToggle) {
+    font-size: 0.8125rem;
+  }
+  .mealToggle .photo,
+  .blankPhoto {
+    width: 47px;
+  }
+  .mealName > :global(.meta) {
+    font-size: 0.8125rem;
+  }
+  .breakdown :global(.segments) button,
+  .breakdown button:global(.small) {
+    padding-inline: 7px;
+  }
+  .itemEdit {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+}
+.planner :global(.block-title) {
+  gap: 6px;
+  margin-bottom: 15px;
+}
+.planner :global(.segments) button {
+  min-height: 36px;
+  padding-inline: 11px;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.themes button {
+  text-align: center;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  color: #e7e7e9;
+}
+.themes .photo {
+  width: 100%;
+  margin-bottom: 7px;
+}
+.themes button:hover,
+.themes button:focus-visible {
+  color: var(--gold);
+}
+.themes button:hover .photo {
+  outline: 1px solid var(--gold-dark);
+  outline-offset: 2px;
+}
+.ingredients summary,
+.batch summary {
+  font-size: 0.875rem;
+  color: var(--gold);
+  line-height: 1.5;
+  padding: 9px 0;
+}
+.ingredients p {
+  margin-bottom: 6px;
+}
+.ingredients p > b {
+  color: var(--text);
+}
+.planHead,
+.chart {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 15px;
+}
+.planHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.planTable {
+  width: 100%;
+  font-size: 0.875rem;
+  text-align: right;
+  margin: 8px 0;
+  border-collapse: collapse;
+}
+.planTable th,
+.planTable td {
+  text-align: inherit;
+  font-weight: 500;
+  padding: 4px 0 4px 5px;
+}
+.planTable th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.planTable :is(thead, td:nth-child(3), td:nth-child(4)) {
+  color: var(--muted);
+}
+.planTable thead th {
+  font-size: 0.8125rem;
+}
+.planTable td:nth-child(2) {
+  color: var(--gold-hi);
+  font-weight: 600;
+}
+.chart {
+  margin-top: 16px;
+}
+.chartKey,
+.chartKey span {
+  display: inline-flex;
+  align-items: center;
+}
+.chartKey {
+  gap: 12px;
+}
+.chartKey span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  gap: 6px;
+}
+.chartKey span:before {
+  display: block;
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background-color: var(--gold);
+}
+.chartKey span:last-child:before {
+  background-color: var(--green);
+}
+.chartCols {
+  display: flex;
+  margin: 12px 0 6px;
+}
+.chartCols button {
+  width: 100%;
+  color: var(--muted);
+  padding: 2px 0 4px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.chartCols button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--text);
+}
+.chartCols svg {
+  width: 100%;
+  height: 77px;
+}
+.chart figcaption {
+  text-align: center;
+  font-size: 0.8125rem;
+  margin-top: 6px;
+  color: #c5c7cd;
+}
+.planner .clearPlan {
+  margin: 7px 0 -7px -9px;
+  color: var(--muted);
+}
+.planner .clearPlan svg {
+  width: 15px;
+}
+.shoppingGroup > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  padding: 9px 0;
+}
+.shoppingGroup > div > div {
+  display: grid;
+  justify-items: end;
+  font-size: 0.9375rem;
+  flex-shrink: 0;
+}
+.message p + p {
+  margin-top: 8px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.searchTools,
+.searchActions,
+.guideTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.searchTools,
+.guideTools {
+  justify-content: space-between;
+}
+.searchActions {
+  gap: 7px;
+  max-width: 100%;
+}
+.searchActions select {
+  width: auto;
+  flex: 1 0 auto;
+}
+.searchActions button {
+  min-height: 44px;
+  padding-inline: 13px;
+}
+.search {
+  flex: 1 1 250px;
+  position: relative;
+  min-width: 0;
+}
+.search > svg {
+  position: absolute;
+  left: 13px;
+  top: 14px;
+  color: var(--dim);
+  pointer-events: none;
+}
+.search input[type='text'] {
+  padding-inline: 39px;
+}
+.search button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+}
+.listSummary {
+  gap: 4px 12px;
+  margin: 13px 0;
+}
+.foodGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 318px), 1fr));
+  gap: 10px;
+}
+.foodRow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 15px;
+  background: var(--surface);
+  text-align: left;
+  line-height: 1.5;
+}
+.foodRow:hover,
+.supplement:hover {
+  border-color: var(--gold-dark);
+  background-color: var(--soft);
+}
+.foodTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.foodTitle strong {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.foodTitle strong svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 7px;
+}
+.foodTitle > span {
+  flex-shrink: 0;
+}
+.foodTitle > svg {
+  color: var(--gold);
+  align-self: center;
+}
+.foodInfo {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.foodRow .macroLine {
+  margin-top: auto;
+}
+.foodList {
+  min-width: 0;
+}
+.more {
+  display: flex;
+  margin: 16px auto 0;
+}
+.swapKeys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.swapKeys button {
+  padding: 8px 4px;
+}
+.foodHeader > p:last-of-type {
+  font-size: 0.9375rem;
+}
+.foodFacts {
+  margin: 12px 0;
+  border-radius: 11px;
+  padding: 12px 14px;
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+.foodFacts b {
+  color: var(--gold);
+}
+.foodFacts dl {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px 10px;
+}
+.foodFacts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 5px;
+}
+.foodFacts dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.foodFacts dd {
+  white-space: nowrap;
+}
+.editor {
+  gap: 13px;
+}
+.editor input,
+.editor select,
+.editor summary {
+  scroll-margin-block: 85px;
+}
+.editor :global(.science) {
+  margin-top: 0;
+}
+.editor :global(.segments) button {
+  min-height: 39px;
+}
+.editor .totals {
+  margin: 5px 0;
+}
+.notice {
+  color: var(--gold);
+  font-size: 0.875rem;
+}
+.weigh {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.batch {
+  background: #121316;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 13px 5px;
+}
+.batch .formGrid {
+  margin-bottom: 9px;
+}
+.batch details[open] {
+  padding-bottom: 10px;
+}
+.batch summary svg {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: text-bottom;
+}
+.batchNumber {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+}
+.batchNumber > div {
+  flex: 1;
+}
+.batchNumber button {
+  padding-inline: 9px;
+  font-size: 0.875rem;
+}
+.editorActions {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  margin: 0 calc(0px - var(--pad)) calc(0px - var(--pad));
+  padding: 12px var(--pad) calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.editorActions button:last-child {
+  flex: 1;
+}
+.guideHead :global(.block-title) {
+  margin-bottom: 7px;
+}
+.guideGrid {
+  align-items: stretch;
+}
+.guideCard,
+.supplementBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+}
+.guideCard h3 {
+  font-size: 1.125rem;
+}
+.guideCard :global(.science),
+.supplementBody :global(.science) {
+  margin-top: 0;
+}
+.guideCard .ref {
+  margin-top: auto;
+}
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 550;
+  color: var(--gold);
+  font-size: 0.875rem;
+}
+.example,
+.caution {
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: var(--surface);
+  color: #d4d6da;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.supplement {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+}
+.supplement > span:first-child svg {
+  color: var(--muted);
+}
+.supplementIntro {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.supplementIntro .photo {
+  width: min(28%, 100px);
+  flex-shrink: 0;
+}
+.supplementIntro strong {
+  font-size: 1.0625rem;
+}
+.supplementIntro > span > span {
+  display: block;
+  margin-top: 6px;
+  color: #c2c5cb;
+}
+.supplementBody {
+  gap: 17px;
+}
+.supplementBody section h3 {
+  margin-bottom: 6px;
+}
+.caution {
+  background: #e6c27f0b;
+  border: 1px solid #e6c27f30;
+}
+.caution h3 {
+  color: var(--gold-hi);
+}
+
+@media (max-width: 1140px) {
+  .mainStats {
+    gap: 16px;
+  }
+  .readings {
+    grid-template-columns: minmax(0, 1.2fr) minmax(289px, 1fr);
+    gap: 20px;
+  }
+  .dial {
+    width: min(43%, 166px);
+  }
+  .dialText :global(.figure) {
+    font-size: 2.15rem;
+  }
+  .dialCaption {
+    position: static;
+    display: block;
+    line-height: 1.45;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .water {
+    padding-left: 16px;
+  }
+  .waterActions button {
+    padding-inline: 10px;
+  }
+  .waterNum :global(.figure) {
+    font-size: 1.85rem;
+  }
+  .cycleSettings {
+    flex-basis: 100%;
+  }
+  .lab {
+    grid-template-columns: minmax(0, 1.35fr) minmax(308px, 1fr);
+  }
+  .themes {
+    gap: 7px;
+  }
+  .themes button {
+    font-size: 0.8125rem;
+  }
+  .planner :global(.segments) button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .page {
+    gap: 14px;
+  }
+  .overview {
+    padding-top: 14px;
+    padding-bottom: 6px;
+  }
+  .overviewHead {
+    gap: 8px;
+  }
+  .logActions button {
+    padding-inline: 10px;
+    min-height: 42px;
+    font-size: 0.875rem;
+  }
+  .readings {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 14px 0;
+    gap: 15px;
+  }
+  .mainStats {
+    gap: 17px;
+  }
+  .dial {
+    width: min(42%, 155px);
+  }
+  .dialText :global(.figure) {
+    font-size: clamp(1.85rem, 8.25vw, 2.3rem);
+    margin: 0;
+    line-height: 1.1;
+  }
+  .dialText {
+    top: 52%;
+  }
+  .dialText :global(.meta) {
+    line-height: 1.35;
+  }
+  .meters {
+    gap: 12px;
+  }
+  .meterValue {
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+  }
+  .meterValue :global(.figure) {
+    font-size: 1.45rem;
+  }
+  .meterValue small {
+    font-size: 0.8125rem;
+  }
+  .water {
+    padding: 7px 0 0;
+    border-top: 1px solid var(--line);
+    border-left: none;
+  }
+  .waterActions {
+    margin: 0 0 8px;
+  }
+  .waterNum :global(.figure) {
+    font-size: 2rem;
+  }
+  .minerals {
+    margin-top: 11px;
+  }
+  .minerals :global(.figure) {
+    font-size: 1.5rem;
+  }
+  .minerals > div {
+    gap: 0;
+  }
+  .cycle {
+    padding-top: 11px;
+    gap: 1px 18px;
+  }
+  .cycleSettings {
+    gap: 6px;
+  }
+  .cycleSettings > div:first-child {
+    justify-content: space-between;
+    flex: 1 1 auto;
+  }
+  .cycleSettings select {
+    padding-left: 10px;
+    padding-right: 32px;
+    font-size: 0.875rem;
+  }
+  .tabs {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .tabs button {
+    flex: auto;
+    padding: 0 4px 5px;
+    gap: 5px;
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+  .tabs svg {
+    width: 16px;
+  }
+  .lab {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'ledger' 'plan';
+  }
+  .ledger :global(.block-title):has(.mobileMenuLink) > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .ledger .mobileMenuLink {
+    display: inline-flex;
+    font-size: 0.8125rem;
+    padding-inline: 8px;
+  }
+  .lab[data-empty='true'] {
+    grid-template-areas: 'plan' 'ledger';
+  }
+  .planner .themes {
+    gap: 10px;
+  }
+  .themes button {
+    font-size: 0.875rem;
+  }
+  .planner :global(.segments) button {
+    min-height: 38px;
+    padding-inline: 12px;
+  }
+  .mealSlot {
+    padding-block: 9px;
+  }
+  .formGrid {
+    gap: 10px 12px;
+  }
+  .guideTools :global(.segments) {
+    flex: auto;
+  }
+  .supplementIntro .photo {
+    width: 68px;
+  }
+  .foodRow {
+    padding: 12px;
+  }
+  .foodFacts {
+    padding: 11px 12px;
+  }
+  .foodFacts dl > div {
+    display: grid;
+  }
+}
+@media (max-width: 490px) {
+  .logActions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .logActions button:first-child {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .overviewHead > div:first-child {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .overviewHead {
+    gap: 13px;
+  }
+  .searchActions {
+    width: 100%;
+  }
+  .searchActions button {
+    padding-inline: 9px;
+    font-size: 0.875rem;
+  }
+  .searchActions select {
+    flex: 1 1 111px;
+  }
+}
+@media (max-width: 360px) {
+  .mainStats {
+    gap: 10px;
+  }
+  .meterValue {
+    gap: 4px;
+    font-size: 0.8125rem;
+  }
+  .meterValue :global(.figure) {
+    font-size: 1.35rem;
+  }
+  .dialText :global(.figure) {
+    font-size: 1.7rem;
+  }
+  .dialText {
+    top: 55%;
+  }
+  .waterActions button {
+    padding-inline: 7px;
+  }
+  .minerals {
+    grid-template-columns: 0.85fr 1.2fr 0.95fr;
+  }
+  .tabs button {
+    font-size: 0.875rem;
+  }
+  .tabs svg {
+    display: none;
+  }
+  .themes button {
+    font-size: 0.8125rem;
+  }
+  .planner .themes {
+    gap: 6px;
+  }
+  .cycle {
+    column-gap: 10px;
+  }
+  .cycle :global(.science) button {
+    gap: 3px;
+  }
+  .planner :global(.segments) button {
+    padding-inline: 8px;
+  }
+  .searchActions button {
+    padding-inline: 7px;
+  }
+}

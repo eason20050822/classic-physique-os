@@ -1,0 +1,342 @@
+.day {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 2.5vw, 38px);
+  padding-block: 17px;
+}
+.identity {
+  min-width: 0;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.identity > div {
+  min-width: 0;
+}
+.identity .cover {
+  width: 86px;
+  flex: none;
+  border: 1px solid #ffffff17;
+}
+.kicker {
+  color: var(--gold);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+.identity h2 {
+  font-size: 1.375rem;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.readiness {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.875rem;
+  padding-block: 8px;
+  margin-bottom: -7px;
+}
+.readiness:hover,
+.readiness svg:first-child {
+  color: var(--gold);
+}
+.progress {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.progressTitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.progressTitle > div {
+  white-space: nowrap;
+  font-size: 0.9375rem;
+}
+.progressTitle strong {
+  font: 600 2rem/1 var(--display);
+}
+.jump {
+  display: none;
+}
+.dayChoice {
+  min-height: 44px;
+}
+.dayChoice svg:last-child {
+  color: var(--muted);
+}
+.caution,
+.rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.rest {
+  padding-block: 32px;
+}
+.rest p {
+  margin-top: 5px;
+}
+.caution {
+  font-size: 0.9375rem;
+  color: var(--gold);
+}
+.safety {
+  display: grid;
+  gap: 10px;
+}
+.safety :global(.science) {
+  margin-top: 0;
+}
+.replacement {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: 0.9375rem;
+}
+.index {
+  min-width: 0;
+}
+.sidebar {
+  padding: 18px 14px 14px;
+}
+.sidebar :global(.block-title) {
+  margin: 0 4px 12px;
+}
+.sidebar :global(.btn) {
+  font-size: 0.875rem;
+  min-height: 40px;
+  padding: 7px 11px;
+}
+.mobile {
+  display: none;
+}
+.queue,
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar .queue {
+  max-height: min(665px, 75dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.queue h3 {
+  padding: 12px 10px 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.slot,
+.choices button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+.slot:focus-visible,
+.choices button:focus-visible {
+  outline-offset: -2px;
+}
+.slot:hover,
+.choices button:hover {
+  background: var(--surface);
+}
+.slot[aria-pressed='true'],
+.choices button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--gold) 8%, var(--panel));
+  border-color: #e6c27f61;
+}
+.number {
+  color: var(--dim);
+  font: 600 1.3rem/1 var(--display);
+  text-align: center;
+}
+.slot[aria-pressed='true'] .number,
+.slot[aria-pressed='true'] strong,
+.choices button[aria-pressed='true'] .number {
+  color: var(--gold-hi);
+}
+.slot strong,
+.choices strong {
+  display: block;
+  line-height: 1.4;
+  font-size: 0.96rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.slot small,
+.choices small {
+  display: block;
+  margin-top: 4px;
+}
+.badge {
+  display: flex;
+  gap: 2px;
+  flex-direction: column;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.slot[aria-pressed='true'] .badge {
+  color: var(--gold);
+}
+
+.choices {
+  max-height: min(48dvh, 440px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+}
+.confirm {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+}
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 114px;
+  gap: 10px;
+}
+.search > div {
+  position: relative;
+}
+.search svg {
+  position: absolute;
+  top: 13px;
+  left: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search input[type='search'] {
+  padding-inline: 36px 8px;
+}
+@media (max-width: 1140px) {
+  .sidebar {
+    padding: 12px 9px 10px;
+  }
+  .sidebar :global(.block-title) {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .sidebar :global(.btn) {
+    padding: 6px 9px;
+    gap: 4px;
+  }
+  .slot {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 12px 8px;
+  }
+  .slot strong {
+    font-size: 0.9375rem;
+  }
+  .identity {
+    gap: 12px;
+  }
+  .identity .cover {
+    width: 74px;
+  }
+  .identity h2 {
+    font-size: 1.2rem;
+  }
+}
+@media (max-width: 840px) {
+  .day {
+    gap: 16px;
+  }
+  .dayChoice {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .day {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 14px;
+    gap: 12px 14px;
+  }
+  .identity {
+    grid-column: 1/-1;
+  }
+  .identity .cover {
+    width: 68px;
+  }
+  .identity h2 {
+    font-size: 1.1875rem;
+  }
+  .progress {
+    gap: 6px;
+  }
+  .progressTitle strong {
+    font-size: 1.7rem;
+  }
+  .progressTitle > span {
+    display: none;
+  }
+  .progressTitle > span:has(:global(.positive)) {
+    display: block;
+  }
+  .jump {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: flex-end;
+    color: var(--gold);
+    font-weight: 550;
+    min-height: 44px;
+    margin-block: -10px;
+  }
+  .dayChoice {
+    gap: 5px;
+    font-size: 0.875rem;
+  }
+  .sidebar {
+    display: none;
+  }
+  .mobile {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 44px;
+    gap: 7px;
+  }
+  .mobile :global(.btn) {
+    padding-inline: 3px;
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 359px) {
+  .mobile {
+    gap: 3px;
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 40px;
+  }
+  .mobile :global(.btn) {
+    gap: 4px;
+  }
+  .dayChoice {
+    padding-inline: 8px;
+  }
+  .dayChoice svg:last-child {
+    display: none;
+  }
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .search select {
+    padding-right: 20px;
+  }
+}

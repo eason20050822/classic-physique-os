@@ -1,0 +1,125 @@
+.last {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.last > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 12px;
+  min-width: 0;
+}
+.last strong {
+  font-size: 0.9375rem;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.last :global(.btn) {
+  padding: 6px 9px;
+  font-size: 0.875rem;
+  color: var(--gold);
+}
+.log {
+  margin-top: 4px;
+}
+.log > div:first-child {
+  padding-bottom: 6px;
+}
+.rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rows li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.rows li:last-child {
+  padding-bottom: 0;
+}
+.rows li[data-active='true'] {
+  background: #e6c27f08;
+}
+.rows li > span {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.rowActions {
+  display: flex;
+  gap: 4px;
+}
+.rowActions :global(.btn) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.rowActions :global(.btn):first-child:hover {
+  color: var(--gold);
+}
+.rowActions :global(.btn):nth-child(2):hover {
+  color: var(--red);
+}
+.note {
+  grid-column: 2/-1;
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+}
+.history details {
+  padding-block: 4px;
+  border-top: 1px solid var(--line);
+}
+.history summary {
+  color: var(--gold);
+  padding-block: 12px;
+  min-height: 44px;
+  font-weight: 550;
+}
+.history details[open] {
+  padding-bottom: 14px;
+}
+.confirm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 520px) {
+  .rows li {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    column-gap: 6px;
+  }
+  .rowActions {
+    gap: 0;
+  }
+  .rowActions :global(.btn) {
+    width: 40px;
+  }
+  .last > div {
+    gap: 1px 8px;
+  }
+  .last :global(.btn) {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 359px) {
+  .rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 4px;
+  }
+  .rows li > span {
+    grid-column: 1;
+  }
+  .rowActions {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+  .note {
+    grid-column: 1/-1;
+  }
+}

@@ -1,0 +1,249 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 16px;
+  scroll-margin-bottom: 90px;
+  container-type: inline-size;
+  min-width: 0;
+}
+.switches,
+.submit,
+.tools,
+.editing,
+.hints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.switches :global(.segments) {
+  flex-wrap: nowrap;
+}
+.switches button {
+  min-height: 38px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.control label {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
+  color: #d1d2d5;
+  font-size: 0.875rem;
+  padding: 0 0 6px;
+}
+.control label span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.form input,
+.form textarea,
+.form button {
+  scroll-margin-bottom: 90px;
+}
+.stepper {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #101114;
+  border-radius: 12px;
+  min-height: 56px;
+  transition: border-color 0.16s;
+}
+.stepper:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px #e6c27f0f;
+}
+.stepper[data-invalid='true'] {
+  border-color: var(--red);
+}
+.stepper button {
+  display: grid;
+  place-content: center;
+  color: var(--gold);
+  border-radius: 9px;
+}
+.stepper button:focus-visible {
+  outline-offset: -3px;
+}
+.stepper button:hover:not(:disabled) {
+  background: #ffffff0d;
+}
+.stepper button:active:not(:disabled) {
+  background: #e6c27f24;
+}
+.form .stepper input[type='number'] {
+  text-align: center;
+  font: 600 1.875rem/1 var(--display);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  height: 100%;
+  caret-color: var(--gold);
+}
+.editing {
+  padding: 0 8px 0 12px;
+  background: #e6c27f0a;
+  border-radius: 10px;
+  color: var(--gold);
+  font-size: 0.875rem;
+}
+.editing :global(.btn) {
+  font-size: 0.875rem;
+  padding-inline: 8px;
+}
+.hints {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  justify-content: flex-start;
+  gap: 0 18px;
+  margin-top: -3px;
+}
+.tools {
+  justify-content: flex-start;
+  gap: 0 16px;
+  margin-block: -8px;
+}
+.tools :global(.btn),
+.tools label {
+  font-size: 0.875rem;
+  padding-inline: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  line-height: 1.3;
+  cursor: pointer;
+  font-weight: 500;
+}
+.tools label {
+  margin-left: auto;
+  color: var(--muted);
+}
+.tools label:has(:checked),
+.tools button[aria-expanded='true'] {
+  color: var(--gold);
+}
+.tools input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.form textarea {
+  min-height: 76px;
+}
+.submit {
+  scroll-margin-bottom: 90px;
+  align-items: stretch;
+  gap: 8px;
+}
+.submit :global(.btn) {
+  flex: 1 1 auto;
+  min-height: 52px;
+  font-size: 1rem;
+  padding-inline: 10px;
+}
+.submit :global(.btn) svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+}
+.submit span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-left: 1px solid currentColor;
+  padding-left: 14px;
+  margin-left: 7px;
+  line-height: 1;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.submit :global(.btn) span svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.9;
+}
+@container (max-width:615px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .control label {
+    padding-bottom: 4px;
+  }
+  .stepper {
+    min-height: 52px;
+  }
+}
+@container (max-width:385px) {
+  .switches button {
+    padding-inline: 9px;
+    min-height: 38px;
+  }
+  .tools {
+    gap: 0 10px;
+  }
+  .tools :global(.btn),
+  .tools label {
+    font-size: 0.8125rem;
+    gap: 4px;
+  }
+  .tools :global(.btn) svg {
+    width: 16px;
+  }
+  .hints {
+    column-gap: 8px;
+    justify-content: space-between;
+  }
+  .submit :global(.btn) {
+    padding-inline: 8px;
+    font-size: 0.9375rem;
+  }
+  .submit :global(.btn):not(:only-child) {
+    flex: 1;
+  }
+  .submit :global(.btn):not(:only-child) span {
+    display: none;
+  }
+}
+@container (max-width:300px) {
+  .stepper {
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+  }
+  .form .stepper input[type='number'] {
+    font-size: 1.5rem;
+  }
+  .switches {
+    gap: 2px;
+  }
+  .switches button {
+    padding-inline: 6px;
+    font-size: 0.8125rem;
+  }
+  .tools {
+    gap: 0 5px;
+  }
+  .tools :global(.btn) {
+    padding-inline: 0;
+  }
+  .tools :global(.btn) svg {
+    display: none;
+  }
+  .fields {
+    gap: 8px;
+  }
+}
