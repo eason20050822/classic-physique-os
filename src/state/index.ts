@@ -195,14 +195,15 @@ export function patchDay(patch: Partial<Omit<Day, 'date'>>, date = state.date) {
     Object.assign(day, next)
   }, date)
 }
+export function applyPhase(p: Profile, date: string, phase: Phase) {
+  for (const prev of p.days) if (prev.date < date && !prev.phase) prev.phase = phaseAt(p, prev.date)
+  p.person.phase = phase
+  const day = p.days.find((d) => d.date === date)
+  if (day) day.phase = phase
+  else p.days.push({ ...getDay(p, date), phase })
+}
 export function setPhase(phase: Phase) {
-  return editProfile((p) => {
-    for (const prev of p.days) if (prev.date < state.date && !prev.phase) prev.phase = phaseAt(p, prev.date)
-    p.person.phase = phase
-    const d = p.days.find((d) => d.date === state.date)
-    if (d) d.phase = phase
-    else p.days.push({ ...getDay(p, state.date), phase })
-  })
+  return editProfile((p) => applyPhase(p, state.date, phase))
 }
 export async function initialize(lib: Library, demo: Profile) {
   original = validProfile(demo, lib)

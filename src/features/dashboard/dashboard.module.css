@@ -1,0 +1,557 @@
+.dashboard {
+  container: overview / inline-size;
+}
+.dashboard .hero {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 240px;
+  padding: 23px clamp(24px, 3.2cqw, 36px);
+  border-color: #39352e;
+  background: #151516;
+}
+.athlete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 68%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% top;
+  mask-image: linear-gradient(90deg, transparent, #0002 7%, #000d 22%, black 34%);
+}
+.heroContent {
+  width: 48%;
+  min-width: 0;
+}
+.stage {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  font-weight: 550;
+  color: #e2dbd0;
+}
+.stage > span:first-child {
+  letter-spacing: 0.155em;
+}
+.stage span + span {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  white-space: nowrap;
+}
+.stage span + span::before {
+  content: '';
+  width: 1px;
+  height: 12px;
+  background: #ffffff40;
+}
+.countdown {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 11px;
+  margin-top: 6px;
+  font-size: clamp(1.65rem, 3.15cqw, 2.125rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+}
+.countdown > span {
+  white-space: nowrap;
+}
+.countdown strong {
+  margin-right: 10px;
+  color: var(--gold);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(3.625rem, 6.25cqw, 4.375rem);
+  letter-spacing: 0;
+  line-height: 0.98;
+}
+.calendar {
+  width: min(302px, 100%);
+  display: grid;
+  grid-template-columns: auto minmax(18px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  color: #d2d3d5;
+  font-size: 0.875rem;
+  min-height: 44px;
+  border-radius: 5px;
+}
+.calendar svg {
+  margin-left: -7px;
+  color: var(--muted);
+}
+.calendar:hover,
+.calendar:hover svg {
+  color: var(--gold-hi);
+}
+.track {
+  height: 5px;
+  border-radius: 4px;
+  background: #ffffff26;
+  overflow: hidden;
+}
+.track > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  border-radius: inherit;
+}
+.hero .heroButton {
+  min-height: 44px;
+  margin-top: 11px;
+  padding-inline: 25px;
+  gap: 9px;
+  font-size: 1rem;
+}
+.hero .heroButton svg {
+  width: 17px;
+  height: 17px;
+}
+.dashboard .pause {
+  background: color-mix(in srgb, var(--red) 7%, var(--panel));
+  border-color: color-mix(in srgb, var(--red) 42%, var(--panel));
+}
+.pause h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--red);
+}
+.pause article {
+  margin-top: 10px;
+}
+.pause h3 {
+  margin-bottom: 4px;
+}
+
+.metrics,
+.columns {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+.columns {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metrics .metric {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: 17px clamp(15px, 1.85cqw, 21px);
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .metric:hover {
+    border-color: #4a4947;
+    background: #1a1b1e;
+  }
+  .metric:hover .metricTitle svg:last-child {
+    color: var(--gold);
+  }
+}
+.metricTitle,
+.metricRow,
+.metricValue,
+.metricNote,
+.scoreText,
+.difference {
+  display: flex;
+  align-items: center;
+}
+.metricTitle {
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #ceced1;
+  line-height: 1.45;
+}
+.metricTitle svg:last-child {
+  margin-left: auto;
+  color: var(--dim);
+}
+.metricRow {
+  flex-wrap: nowrap;
+  margin: 8px 0 6px;
+  gap: 12px;
+}
+.metricValue {
+  gap: 6px;
+  white-space: nowrap;
+  align-items: baseline;
+}
+.metricValue span:first-child {
+  font-size: 2.625rem;
+  line-height: 1;
+}
+.metricValue span + span {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.sparkArea {
+  position: relative;
+  flex: 1 1 auto;
+  max-width: 49%;
+  min-width: 0;
+  height: 38px;
+  margin-right: 3px;
+  margin-left: auto;
+}
+.metricNote {
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  gap: 1px 7px;
+  color: var(--muted);
+}
+.difference {
+  gap: 3px;
+  font-weight: 500;
+  color: #d2d4d9;
+}
+.scoreText {
+  gap: 7px;
+  font-weight: 500;
+}
+.scoreText::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.training,
+.coach {
+  display: flex;
+  flex-direction: column;
+}
+.training :global(.block-title),
+.coach :global(.block-title) {
+  margin: -5px 0 13px;
+}
+.training .detailButton,
+.coach .detailButton {
+  margin-right: -5px;
+  padding: 4px;
+  gap: 1px;
+  font-size: 0.875rem;
+  color: var(--gold);
+}
+.detailButton svg {
+  width: 16px;
+}
+.trainingSummary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  flex: 1;
+}
+.training .photo {
+  width: 94px;
+}
+.session h3 {
+  font-size: 1.18rem;
+  overflow-wrap: anywhere;
+}
+.session p {
+  margin-top: 6px;
+}
+.sets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.875rem;
+  gap: 2px 10px;
+  margin: 6px 0 12px;
+}
+.sets b {
+  color: var(--text);
+  font-weight: 600;
+}
+.training .log {
+  gap: 4px;
+}
+.history {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 19px;
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  gap: 5px 12px;
+}
+.history span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.history b {
+  color: var(--text);
+  font-weight: 550;
+}
+.review h3 {
+  color: var(--red);
+}
+.review p {
+  margin-top: 8px;
+}
+
+@container overview (max-width:970px) {
+  .metrics,
+  .columns {
+    gap: 14px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  }
+  .metrics .metric {
+    padding: 16px 14px;
+  }
+  .metricValue span:first-child {
+    font-size: 2.375rem;
+  }
+  .metricRow {
+    gap: 8px;
+  }
+  .sparkArea {
+    height: 34px;
+  }
+  .training .photo {
+    width: 78px;
+  }
+  .trainingSummary {
+    gap: 14px;
+  }
+}
+@container overview (max-width:840px) {
+  .dashboard .hero {
+    padding-inline: 24px;
+    min-height: 225px;
+  }
+  .athlete {
+    width: 70%;
+    mask-image: linear-gradient(90deg, transparent, #0002 12%, #000e 35%, black 42%);
+  }
+  .calendar {
+    width: min(260px, 100%);
+  }
+  .metricValue span:first-child {
+    font-size: 2.125rem;
+  }
+  .metricValue span + span {
+    font-size: 0.8125rem;
+  }
+  .metricValue {
+    gap: 4px;
+  }
+  .metricRow {
+    gap: 6px;
+  }
+  .sparkArea {
+    height: 30px;
+  }
+  .training,
+  .coach {
+    padding: 16px;
+  }
+  .trainingSummary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .training .log {
+    grid-column: 1 / -1;
+  }
+}
+@container overview (max-width:690px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .dashboard .hero {
+    padding: 20px;
+    min-height: 213px;
+  }
+  .heroContent {
+    width: 58%;
+  }
+  .stage,
+  .stage span + span {
+    gap: 9px;
+  }
+  .stage > span:first-child {
+    letter-spacing: 0.115em;
+  }
+  .athlete {
+    width: 76%;
+    object-position: 42% top;
+    mask-image: linear-gradient(90deg, transparent, #0002 20%, #000e 46%, black 55%);
+  }
+  .countdown {
+    font-size: 1.5rem;
+    column-gap: 8px;
+  }
+  .countdown strong {
+    font-size: 3.25rem;
+    margin-right: 7px;
+  }
+  .calendar {
+    width: min(225px, 100%);
+    gap: 10px;
+  }
+  .hero .heroButton {
+    padding-inline: 19px;
+    margin-top: 7px;
+    font-size: 0.9375rem;
+  }
+  .calendar svg {
+    margin-left: -5px;
+  }
+  .metricRow {
+    margin: 6px 0;
+  }
+  .training :global(.block-title),
+  .coach :global(.block-title) {
+    margin-bottom: 9px;
+  }
+  .history {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+}
+@container overview (max-width:490px) {
+  .intro {
+    display: none;
+  }
+}
+@container overview (max-width:470px) {
+  .dashboard .hero {
+    padding: 18px;
+  }
+  .athlete {
+    width: 85%;
+    object-position: 36% top;
+    mask-image: linear-gradient(90deg, transparent, #0002 26%, #0006 41%, #000f 57%, black 70%);
+  }
+  .heroContent {
+    width: 68%;
+  }
+  .countdown {
+    font-size: clamp(1.15rem, 5.8cqw, 1.5rem);
+    column-gap: 7px;
+    margin-top: 8px;
+  }
+  .countdown strong {
+    font-size: clamp(2.8rem, 13.5cqw, 3.35rem);
+    margin-right: 6px;
+  }
+  .calendar {
+    width: min(188px, 92%);
+    font-size: 0.8125rem;
+  }
+  .stage {
+    row-gap: 4px;
+    text-shadow: 0 1px 4px #000;
+  }
+  .stage > span:first-child {
+    font-size: 0.75rem;
+    letter-spacing: 0.085em;
+  }
+  .metrics .metric {
+    padding: 13px;
+  }
+  .metricTitle {
+    gap: 6px;
+    font-size: 0.875rem;
+  }
+  .metricTitle svg:first-child {
+    width: 17px;
+  }
+  .metricTitle svg:last-child {
+    width: 14px;
+  }
+  .sparkArea {
+    height: 28px;
+  }
+  .training .photo {
+    width: 72px;
+  }
+  .session h3 {
+    font-size: 1.05rem;
+  }
+}
+@container overview (max-width:350px) {
+  .dashboard .hero {
+    padding: 16px;
+  }
+  .heroContent {
+    width: 71%;
+  }
+  .stage span + span {
+    gap: 6px;
+  }
+  .stage {
+    gap: 4px 6px;
+  }
+  .stage > span:first-child {
+    letter-spacing: 0.055em;
+  }
+  .metricValue span:first-child {
+    font-size: 2rem;
+  }
+  .metricNote {
+    gap: 1px 5px;
+  }
+}
+@container overview (max-width:315px) {
+  .metrics .metric {
+    padding: 11px 10px;
+  }
+  .metrics {
+    gap: 10px;
+  }
+  .metricValue span:first-child {
+    font-size: 1.875rem;
+  }
+  .metricTitle {
+    gap: 4px;
+  }
+  .metricNote {
+    gap: 0 4px;
+  }
+  .difference {
+    gap: 1px;
+  }
+  .metricTitle svg:last-child {
+    display: none;
+  }
+  .training .photo {
+    width: 60px;
+  }
+}

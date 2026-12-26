@@ -1,0 +1,160 @@
+.two,
+.calendarGrid,
+.calendar,
+.rail,
+.manual {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.calendarGrid {
+  gap: 24px;
+}
+.calendarGrid > div {
+  min-width: 0;
+}
+.calendar {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.rail {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+.calendar small {
+  text-align: center;
+  line-height: 2;
+}
+.calendar button,
+.rail button {
+  position: relative;
+  min-height: 42px;
+  border-radius: 10px;
+  font-weight: 550;
+  background: var(--surface);
+}
+.rail button {
+  font-size: 14px;
+  min-height: 38px;
+}
+.calendar button[data-other='true'] {
+  color: var(--dim);
+  background: #151516;
+}
+.calendar button[aria-pressed='true'],
+.rail button[aria-pressed='true'] {
+  background: #3b3021;
+  color: var(--gold-hi);
+  outline: 1px solid var(--gold-dark);
+}
+.calendar button:not(:disabled):hover,
+.rail button:hover {
+  background: #353535;
+}
+.record,
+.mark {
+  width: 5px;
+  height: 5px;
+  display: block;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.mark {
+  background: var(--gold);
+  border-radius: 2px;
+}
+.calendar i {
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+}
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.manual {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15px;
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+.search {
+  position: relative;
+}
+.search svg {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  color: var(--muted);
+}
+.search input[type='search'] {
+  padding-left: 41px;
+}
+.hits {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 50dvh;
+  scroll-padding-block: 4px;
+  padding: 3px;
+}
+.hits button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 65px;
+  border-radius: 13px;
+  padding: 12px;
+  width: 100%;
+  text-align: left;
+}
+.hits button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.hits small,
+.hits b {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.hits button > svg {
+  color: var(--muted);
+}
+.hits button[data-chosen='true'] {
+  background: var(--surface);
+}
+@media (max-width: 760px) {
+  .calendarGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .weeks {
+    border: none;
+    padding-left: 0;
+  }
+  .two {
+    gap: 12px;
+  }
+  .calendar,
+  .rail {
+    gap: 3px;
+  }
+}
+@media (max-width: 370px) {
+  .rail button {
+    font-size: 13px;
+  }
+  .calendar button {
+    min-height: 38px;
+  }
+  .hits button {
+    gap: 9px;
+  }
+}

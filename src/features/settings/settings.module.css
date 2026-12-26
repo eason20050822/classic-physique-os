@@ -1,0 +1,172 @@
+.intro,
+.checkbox,
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.intro {
+  gap: 16px;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+}
+.name h2 {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.name p {
+  margin-top: 3px;
+}
+.monogram {
+  background: #e6c27f16;
+  color: var(--gold);
+  width: 54px;
+  height: 54px;
+  border: 1px solid #e6c27f33;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+}
+.switch {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.switch :global(.segments) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(265px, 1fr);
+  align-items: start;
+  gap: var(--gap);
+  line-height: 1.72;
+}
+.layout > *,
+.stats > * {
+  min-width: 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.stats > div {
+  padding: 12px 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.stats strong {
+  font-size: 18px;
+  display: block;
+}
+.link {
+  width: 100%;
+  text-align: left;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 12px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.link span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.link b {
+  overflow-wrap: anywhere;
+}
+.link svg,
+.link:hover {
+  color: var(--gold);
+}
+.link:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.checkbox {
+  cursor: pointer;
+  font-size: 15px;
+  align-items: flex-start;
+}
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.info {
+  font-size: 15px;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.help summary {
+  color: var(--gold);
+}
+.help ol {
+  list-style: decimal;
+  padding: 10px 0 0 20px;
+  color: #d3d6db;
+  font-size: 15px;
+}
+.help li + li {
+  margin-top: 10px;
+}
+@media (max-width: 1140px) {
+  .stats > div {
+    padding: 10px;
+  }
+  .stats strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 790px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .intro {
+    gap: 10px;
+  }
+  .monogram {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .name h2 {
+    font-size: 18px;
+  }
+  .intro :global(.btn) {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .switch :global(.segments) {
+    width: 100%;
+  }
+  .switch :global(.segments) button {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 360px) {
+  .monogram {
+    display: none;
+  }
+  .switch :global(.segments) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,155 @@
+.toolbar,
+.filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.toolbar :global(.segments) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.search {
+  position: relative;
+  min-width: 240px;
+  max-width: 430px;
+  flex: 1;
+}
+.search svg {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  color: var(--muted);
+}
+.search input[type='search'] {
+  padding-left: 42px;
+}
+.wordGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(288px, 100%), 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.word,
+.refList {
+  position: relative;
+  min-width: 0;
+  border-radius: 15px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.word {
+  padding: 18px;
+}
+.word[data-active='true'] {
+  border-color: #e6c27f66;
+  background: #221e17;
+}
+.word h3 {
+  color: var(--gold);
+  padding-right: 30px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.word p,
+.filter {
+  font-size: 15px;
+  color: #d4d6db;
+}
+.word button {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  color: var(--dim);
+}
+.word button:hover {
+  color: var(--gold);
+  background: var(--surface);
+}
+.links {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.external {
+  overflow-wrap: anywhere;
+}
+.external svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 5px;
+}
+.filter {
+  margin-block: 18px;
+}
+.filter select {
+  max-width: 400px;
+  flex: 1;
+}
+.refList article {
+  padding: 16px var(--pad);
+  display: flex;
+  gap: 6px;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.refList article + article {
+  border-top: 1px solid var(--line);
+}
+.refList article > div a {
+  font-size: 13px;
+  color: var(--blue);
+}
+.refList h3 {
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.food {
+  display: flex;
+  align-items: center;
+  color: var(--gold);
+  font-size: 17px;
+  gap: 5px;
+}
+@media (max-width: 760px) {
+  .toolbar :global(.segments),
+  .search {
+    width: 100%;
+    max-width: none;
+  }
+  .toolbar :global(.segments) button {
+    padding-inline: 5px;
+  }
+  .filter {
+    gap: 8px;
+  }
+  .filter :global(.btn) {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .wordGrid {
+    gap: 10px;
+  }
+  .word {
+    padding: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .toolbar :global(.segments) button {
+    font-size: 13px;
+  }
+  .filter select {
+    flex-basis: 100%;
+  }
+}

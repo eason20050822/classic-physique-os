@@ -1,0 +1,71 @@
+.share {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 15px;
+}
+.share input {
+  height: 19px;
+  width: 19px;
+}
+.suggestions summary,
+.data summary {
+  color: var(--gold);
+  font-size: 14px;
+  padding: 8px 0;
+}
+.suggestions button {
+  display: block;
+  text-align: left;
+  font-size: 14px;
+  color: #d1d4da;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.suggestions button:hover {
+  color: var(--gold);
+}
+.data pre {
+  max-height: 238px;
+  overflow: auto;
+  padding: 15px;
+  font-size: 13px;
+  margin: 8px auto;
+  background: var(--bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+}
+.history {
+  display: grid;
+  gap: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 45dvh;
+}
+.mine,
+.answer {
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: var(--surface);
+  max-width: 95%;
+  font-size: 15px;
+  min-width: 0;
+}
+.mine {
+  margin-left: auto;
+  background: #e6c27f19;
+}
+.mine small {
+  color: var(--gold-hi);
+}
+.answer small {
+  color: var(--blue);
+}
+.mine p,
+.answer p {
+  white-space: pre-wrap;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}

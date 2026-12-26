@@ -1,0 +1,157 @@
+.form,
+.group,
+.focus,
+.preview,
+.estimate {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.group {
+  gap: 6px;
+}
+.group > span {
+  color: #c9cbd0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.group :global(.segments) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.group :global(.segments) button {
+  padding-inline: 4px;
+  min-height: 36px;
+}
+.two,
+.fat,
+.types,
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.fat {
+  align-items: end;
+}
+.fat button {
+  min-height: 44px;
+}
+.types {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.types button {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.types button[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.types i {
+  display: block;
+  background-size: 435% 200%;
+  aspect-ratio: 1/1.45;
+}
+.types span {
+  display: block;
+  line-height: 1.3;
+  padding: 9px 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.estimate {
+  gap: 8px;
+}
+.estimate > button {
+  align-self: start;
+}
+.advanced > summary {
+  color: var(--gold);
+  font-size: 14px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 33px;
+}
+.advanced[open] > summary {
+  margin-bottom: 10px;
+}
+.advanced[open] > summary svg {
+  transform: rotate(180deg);
+}
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.preview {
+  padding: 18px;
+  border-radius: 14px;
+  gap: 8px;
+  border: 1px solid #e6c27f33;
+  background: #e6c27f09;
+}
+.preview h3 {
+  font-size: 21px;
+}
+.preview p,
+.focus p {
+  font-size: 15px;
+  color: #e2e3e5;
+}
+.kcal {
+  margin-top: 7px;
+  color: var(--muted);
+}
+.kcal b {
+  color: var(--text);
+  margin-right: 4px;
+}
+.macro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  font-size: 14px;
+  margin-top: 8px;
+  color: var(--gold);
+}
+.macro span:first-child {
+  color: var(--blue);
+}
+.macro span:last-child {
+  color: var(--green);
+}
+.focus {
+  gap: 7px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.focus :global(.science) {
+  margin-top: 0;
+}
+.buttons {
+  grid-template-columns: auto 1fr;
+}
+@media (max-width: 380px) {
+  .types {
+    gap: 4px;
+  }
+  .types span {
+    font-size: 12px;
+  }
+  .two {
+    gap: 10px;
+  }
+  .two :global(.field > label) {
+    font-size: 13px;
+  }
+  .fat button {
+    padding: 4px 6px;
+  }
+}

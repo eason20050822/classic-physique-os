@@ -12,6 +12,7 @@ type Cloud = {
   email: string
   message: string
   revision: number
+  signedIn: boolean
   linked: boolean
   busy: boolean
 }
@@ -20,6 +21,7 @@ let cloud: Cloud = {
   email: '',
   message: '仅本机保存',
   revision: 0,
+  signedIn: false,
   linked: false,
   busy: false,
 }
@@ -75,7 +77,10 @@ function failed(e: unknown) {
 export async function sendCode(url: string, key: string, email: string) {
   try {
     set({ busy: true })
-    const db = connect(url.trim().replace(/\/$/, ''), key.trim())
+    const next = url.trim().replace(/\/$/, '')
+    verifyConfig(next, key.trim())
+    const config = cloudConfig()
+    const db = client && config.url === next && config.key === key.trim() ? client : connect(next, key.trim())
     const { error } = await db.auth.signInWithOtp({ email: email.trim() })
     if (error) throw error
     set({
@@ -110,6 +115,7 @@ async function bind(uid: string, email: string) {
   set({
     email,
     status: 'ready',
+    signedIn: true,
     message: '已登录，请选择首次同步方向',
     busy: false,
     revision: saved,
@@ -122,7 +128,8 @@ async function bind(uid: string, email: string) {
 }
 export async function restoreCloud() {
   const { url, key } = cloudConfig()
-  if (!url || !key || pref('reconnect') !== 'yes') return
+  if (!url || !key || pref('reconnect') !== 'yes' || cloud.busy || cloud.signedIn) return
+  set({ busy: true, status: 'syncing', message: '正在恢复云端会话' })
   try {
     const ticket = generation
     const { data, error } = await (client ?? connect(url, key)).auth.getUser()
@@ -248,10 +255,32 @@ export async function disconnect() {
   remoteRevision = 0
   client = undefined
   channel = undefined
-  set({ status: 'off', email: '', message: '仅本机保存', revision: 0, linked: false, busy: false })
+  set({
+    status: 'off',
+    email: '',
+    message: '仅本机保存',
+    revision: 0,
+    signedIn: false,
+    linked: false,
+    busy: false,
+  })
   if (db) {
-    if (prev) await db.removeChannel(prev)
-    await db.auth.signOut({ scope: 'local' })
+    try {
+      if (prev) await db.removeChannel(prev)
+      await db.auth.signOut({ scope: 'local' })
+    } catch {
+      // Remove this device's session even when the server is unreachable.
+    } finally {
+      db.auth.stopAutoRefresh()
+    }
+  }
+  const url = pref('url')
+  if (url && /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
+    try {
+      localStorage.removeItem(namespace + 'auth-' + new URL(url).hostname)
+    } catch {
+      /* Storage was disabled. */
+    }
   }
 }
 window.addEventListener('online', () => {

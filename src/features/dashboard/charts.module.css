@@ -1,0 +1,391 @@
+.trend,
+.nutrition {
+  display: flex;
+  flex-direction: column;
+}
+.trend {
+  container: trend / inline-size;
+}
+.nutrition {
+  container: nutrition / inline-size;
+}
+.trend :global(.block-title),
+.nutrition :global(.block-title) {
+  margin: -4px 0 11px;
+  min-height: 42px;
+}
+.trend :global(.segments button) {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  padding-inline: 13px;
+}
+.nutrition .details {
+  gap: 1px;
+  padding: 4px;
+  margin-right: -5px;
+  font-size: 0.875rem;
+  color: var(--gold);
+}
+.details svg {
+  width: 16px;
+}
+
+.line,
+.spark,
+.axes,
+.plot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.line {
+  overflow: visible;
+}
+.spark,
+.axes,
+.plot > * {
+  pointer-events: none;
+}
+.tip,
+.point,
+.marker {
+  position: absolute;
+  background: currentColor;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.point,
+.marker {
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.morning {
+  color: var(--gold);
+}
+.rolling {
+  color: var(--blue);
+}
+.legend,
+.legend span,
+.coverage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.legend {
+  gap: 5px 20px;
+}
+.legend span {
+  gap: 6px;
+}
+.legend span b {
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.legend span b:global(.gold) {
+  color: var(--gold);
+}
+.legend i {
+  width: 16px;
+  border-top: 2px solid currentColor;
+  border-radius: 2px;
+}
+.legend .rate {
+  margin-left: auto;
+}
+.graph {
+  position: relative;
+  flex: 1;
+  min-height: 147px;
+  margin: 22px 13px 29px 42px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #37393e;
+}
+.gridline span {
+  position: absolute;
+  top: -0.5px;
+  right: calc(100% + 11px);
+  transform: translateY(-50%);
+}
+.dates {
+  position: absolute;
+  width: 100%;
+  top: calc(100% + 11px);
+}
+.dates span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.dates span:first-child {
+  transform: translateX(-27%);
+}
+.dates span:last-child {
+  transform: translateX(-70%);
+}
+.plot {
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+}
+.crosshair {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: #ffffff66;
+}
+.marker {
+  width: 9px;
+  height: 9px;
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px currentColor;
+  background: var(--panel);
+  border: 2px solid currentColor;
+}
+.tooltip {
+  position: absolute;
+  top: 0;
+  display: grid;
+  gap: 5px;
+  min-width: min(178px, 100%);
+  max-width: 100%;
+  padding: 12px;
+  color: var(--text);
+  background: #212326fa;
+  box-shadow: 0 5px 14px #0005;
+  border: 1px solid #424345;
+  border-radius: 10px;
+}
+.tooltip > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tooltip > span:last-child {
+  margin-top: 2px;
+}
+.coverage {
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.warning {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.warning h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.cycle {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 450;
+}
+.portions {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
+  gap: 6cqw;
+  flex: 1;
+}
+.donut {
+  width: 100%;
+  max-width: 154px;
+  justify-self: center;
+  aspect-ratio: 1;
+  position: relative;
+}
+.donut svg {
+  width: 100%;
+  height: 100%;
+}
+.donut > div {
+  position: absolute;
+  inset: 15%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  pointer-events: none;
+  flex-direction: column;
+}
+.donut strong {
+  font-size: clamp(1.65rem, 10.25cqw, 2.5rem);
+  line-height: 1;
+}
+.macros {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.macro {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 5px;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.macro dd {
+  display: contents;
+}
+.macro dt {
+  display: flex;
+  align-items: center;
+  color: #dedfe3;
+  gap: 7px;
+}
+.macro dt i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.macro dd span {
+  color: var(--muted);
+}
+.macro dd :global(.meter) {
+  width: 100%;
+  height: 5px;
+}
+.macro b,
+.energySummary b {
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.energySummary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 19px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@container overview (max-width:970px) {
+  .nutrition,
+  .trend {
+    padding-inline: 18px;
+  }
+}
+@container overview (max-width:840px) {
+  .nutrition,
+  .trend {
+    padding: 16px;
+  }
+}
+@container trend (max-width:495px) {
+  .legend {
+    gap: 4px 15px;
+  }
+  .legend .rate {
+    margin-left: 0;
+  }
+  .dates span:nth-child(even) {
+    display: none;
+  }
+  .trend :global(.segments button) {
+    padding-inline: 10px;
+  }
+}
+@container trend (max-width:365px) {
+  .trend :global(.block-title) {
+    gap: 6px;
+  }
+  .legend span {
+    gap: 4px;
+  }
+  .legend i {
+    width: 12px;
+  }
+  .graph {
+    margin-left: 38px;
+  }
+  .gridline span {
+    right: calc(100% + 7px);
+  }
+}
+@container trend (max-width:295px) {
+  .trend :global(.segments button) {
+    padding-inline: 8px;
+  }
+  .legend {
+    gap: 4px 10px;
+  }
+  .legend span b {
+    font-size: 0.8125rem;
+  }
+  .tooltip {
+    min-width: min(160px, 100%);
+    padding: 9px;
+  }
+}
+@container nutrition (max-width:340px) {
+  .portions {
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    gap: 5cqw;
+  }
+  .macros {
+    gap: 15px;
+  }
+  .macro {
+    font-size: 0.8125rem;
+    gap: 7px 4px;
+  }
+  .macro dt {
+    gap: 5px;
+  }
+  .macro b,
+  .energySummary b {
+    font-size: 0.875rem;
+  }
+  .energySummary {
+    font-size: 0.8125rem;
+  }
+}
+@container nutrition (max-width:280px) {
+  .portions {
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    gap: 4cqw;
+  }
+  .donut > div {
+    inset: 10%;
+  }
+  .macros {
+    gap: 13px;
+  }
+  .macro dt i {
+    width: 6px;
+    height: 6px;
+  }
+}

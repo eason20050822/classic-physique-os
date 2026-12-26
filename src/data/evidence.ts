@@ -61,6 +61,8 @@ export const evidence: Evidence[] = [
     method:
       '默认腰围参考值为身高 × 0.45，肩围、胸围、臂围、大腿围、小腿围再分别乘 1.618、1.42、0.52、0.78、0.50。肩宽单列参考身高 × 0.235，是骨架直线距离，不能与肩围互换。所有倍数均是可编辑的美学设定，官方没有这些裁判阈值。体脂示意图用于选择宽泛的外观区间，无法代替专业测量。',
     links: [
+      ['体脂目测存在个体差异', 'https://pubmed.ncbi.nlm.nih.gov/27182376/'],
+      ['偏瘦男性目测体脂的局限', 'https://pubmed.ncbi.nlm.nih.gov/1569858/'],
       [
         'WHO 身体测量指引',
         'https://cdn.who.int/media/docs/default-source/ncds/ncd-surveillance/steps/part3.pdf',
