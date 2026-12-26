@@ -1,0 +1,202 @@
+.card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.card :global(.block-title) {
+  margin-bottom: 12px;
+}
+.card select.select {
+  width: max-content;
+  max-width: 65%;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.period,
+.reading,
+.controls,
+.steps,
+.legend,
+.legend > span,
+.value {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.period,
+.reading,
+.controls {
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.period :global(.segments) button {
+  min-height: 36px;
+}
+.reading {
+  margin-top: 18px;
+}
+.reading > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reading time {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.value {
+  gap: 8px;
+  align-items: baseline;
+  font-size: 0.875rem;
+}
+.value strong {
+  color: var(--gold-hi);
+  font-size: 2.625rem;
+}
+.change {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+}
+.change b {
+  font-weight: 550;
+  font-size: 0.9375rem;
+}
+.chart {
+  position: relative;
+  margin: 25px 20px 43px 53px;
+  height: clamp(160px, 31cqw, 214px);
+}
+.plot,
+.axes,
+.plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.axes {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.axes span,
+.axes time {
+  position: absolute;
+  white-space: nowrap;
+}
+.axes span {
+  right: calc(100% + 11px);
+  transform: translateY(-50%);
+}
+.axes time {
+  top: calc(100% + 13px);
+  transform: translateX(-50%);
+}
+.plot {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+  color: var(--gold);
+  touch-action: pan-y;
+  outline-offset: 9px;
+}
+.plot svg {
+  overflow: visible;
+}
+.controls {
+  margin-bottom: 15px;
+}
+.steps {
+  gap: 6px;
+}
+.steps :global(.btn.square) {
+  min-width: 42px;
+  min-height: 42px;
+}
+.legend {
+  gap: 5px 14px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.legend span {
+  gap: 7px;
+}
+.legend > span::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.legend > span + span::before {
+  width: 19px;
+  height: 0;
+  background: transparent;
+  border-radius: 0;
+  border-top: 2px dashed var(--gold);
+}
+.limit,
+.warning {
+  font-size: 0.9375rem;
+  margin-bottom: 10px;
+}
+.limit {
+  color: var(--blue);
+}
+.tip {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 9px;
+  padding-top: 14px;
+  font-size: 0.9375rem;
+  color: #c6c9ce;
+}
+.tip svg {
+  color: var(--gold);
+  margin-top: 3px;
+}
+.card > p:last-of-type:global(.meta) {
+  margin-bottom: 12px;
+}
+@container (max-width: 456px) {
+  .period :global(.segments) {
+    width: 100%;
+  }
+  .period :global(.segments) button,
+  .controls :global(.btn.small) {
+    min-height: 40px;
+  }
+  .legend {
+    order: 3;
+    width: 100%;
+  }
+  .axes .minor {
+    display: none;
+  }
+  .chart {
+    margin-left: 47px;
+  }
+}
+@container (max-width: 366px) {
+  .card select.select {
+    width: 54%;
+    padding-left: 9px;
+    font-size: 0.875rem;
+  }
+}
+@container (max-width: 274px) {
+  .card select.select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .period :global(.segments) button {
+    padding-inline: 7px;
+  }
+  .change {
+    text-align: left;
+  }
+}

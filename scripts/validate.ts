@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import type { z } from 'zod'
 import {
   ExerciseSchema,
@@ -48,6 +48,18 @@ function unique(items: string[], label: string) {
     seen.add(value)
   }
 }
+// Extensionless paths must resolve to the same module on GitHub Linux and local Windows.
+unique(
+  readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .filter((name) => /\.[jt]sx?$/.test(name))
+    .map((name) =>
+      name
+        .replace(/\.[jt]sx?$/, '')
+        .normalize('NFC')
+        .toLowerCase(),
+    ),
+  'Windows 模块名冲突',
+)
 function catalog(name: string, model: z.ZodType, items: { id: string; name?: string }[], min: number) {
   const parsed = model.array().min(min).safeParse(items)
   if (!parsed.success) throw new Error(name + ' ' + JSON.stringify(parsed.error.issues.slice(0, 10)))

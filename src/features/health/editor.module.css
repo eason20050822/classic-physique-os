@@ -1,0 +1,150 @@
+.form {
+  --cols: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)) 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  container-type: inline-size;
+}
+.form :global(.segments) {
+  width: 100%;
+}
+.form :global(.segments) button {
+  min-height: 40px;
+  padding-inline: 5px;
+}
+.form textarea {
+  min-height: 80px;
+}
+.history {
+  color: var(--gold);
+  font-size: 0.9375rem;
+}
+.columns,
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  column-gap: 12px;
+  align-items: center;
+}
+.columns,
+.input span,
+.name span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.columns {
+  padding: 0 0 7px;
+}
+.row {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+  row-gap: 6px;
+}
+.row:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.name {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.name strong {
+  font-weight: 550;
+}
+.input {
+  min-width: 0;
+}
+.input span {
+  display: none;
+}
+.input input {
+  font-variant-numeric: tabular-nums;
+}
+.row .input input[aria-invalid='true'] {
+  border-color: var(--red);
+}
+.info {
+  grid-column: 1/-1;
+  font-size: 0.9375rem;
+}
+.footer {
+  display: grid;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  background-color: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 14px 0 var(--pad);
+  margin-bottom: calc(0px - var(--pad));
+}
+.footer p {
+  font-size: 0.875rem;
+}
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.buttons > button {
+  min-height: 44px;
+}
+.buttons > button:first-child {
+  margin-right: auto;
+  padding-inline: 5px;
+}
+.buttons > button:first-child:enabled {
+  color: var(--red);
+}
+@container (max-width: 560px) {
+  .row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px 8px;
+    padding: 7px 0 13px;
+  }
+  .columns {
+    display: none;
+  }
+  .name {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 9px;
+    padding-right: 45px;
+  }
+  .input {
+    grid-row: 2;
+  }
+  .input span {
+    display: block;
+    margin-bottom: 5px;
+  }
+  .input input[type='text'] {
+    padding: 9px;
+  }
+  .erase {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .buttons > button {
+    padding-inline: 10px;
+  }
+}
+@container (max-width: 324px) {
+  .buttons > button {
+    padding-inline: 7px;
+    font-size: 0.875rem;
+  }
+  .buttons > button svg {
+    display: none;
+  }
+  .form :global(.segments) button {
+    padding-inline: 3px;
+  }
+}
