@@ -1,18 +1,14 @@
-import { readFileSync } from 'node:fs'
+import proteins from '../src/data/nutrition/protein'
+import starch from '../src/data/nutrition/starch'
+import produce from '../src/data/nutrition/produce'
+import extras from '../src/data/nutrition/extras'
 import { strict as assert } from 'node:assert'
-import { menus, pantry } from '../src/data/menu'
+import { menus } from '../src/data/menu'
 import { buildMenu, mealTotal, macroKeys } from '../src/lib/mealPlan'
 import { targetsFor } from '../src/lib/diet'
-import type { Person, Library } from '../src/types'
-const data = JSON.parse(readFileSync('artifacts/usda.json', 'utf8'))
-const lib = {
-  food: Object.fromEntries(
-    Object.entries(pantry).map(([id, n]) => [
-      id,
-      { ...data[n], category: ['banana', 'spinach', 'broccoli', 'blueberry'].includes(id) ? '果蔬' : '主食' },
-    ]),
-  ),
-} as Library
+import { lib as defaults, profile } from '../tests/support/fixture'
+const foods = [...proteins, ...starch, ...produce, ...extras]
+const lib = { ...defaults, foods, food: Object.fromEntries(foods.map((f) => [f.id, f])) }
 for (const menu of menus) {
   let count = 0,
     worst = 0,
@@ -25,7 +21,7 @@ for (const menu of menus) {
             const age = 30,
               height = sex === '男' ? 181 : 165
             const t = targetsFor(
-              { height, weight, sex, age, phase, activity: 1.55, goal: '备赛' } as Person,
+              { ...profile.person, height, weight, sex, age, phase, activity: 1.55, goal: '备赛' },
               weight,
               day,
             )
@@ -37,6 +33,7 @@ for (const menu of menus) {
             count++
             assert(new Set(plan.map((m) => m.meal)).size === meals)
             assert(plan.every((m) => m.grams > 0 && Number.isFinite(m.grams)))
+            assert(max < 0.02, menu.name + ' 宏量拟合偏差超过 2%')
           }
   console.log(
     menu.name,

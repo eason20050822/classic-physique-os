@@ -30,6 +30,11 @@ export function equivalent(m: Meal, from: Food, to: Food, key: MacroKey, cooked 
   if (!Number.isFinite(grams) || grams < 0.1 || grams > 5000) return
   return { id: m.id, meal: m.meal, foodId: to.id, cooked, grams: round(grams) }
 }
+const coreSwaps: Record<MacroKey, string[]> = {
+  protein: ['chicken', 'lean-beef', 'cod', 'egg-white', 'salmon', 'tofu', 'yogurt'],
+  carbs: ['rice', 'oats', 'potato', 'sweet-potato', 'rice-cream', 'brown-rice', 'steamed-rice'],
+  fat: ['olive-oil', 'almond', 'peanut-butter'],
+}
 export function swaps(m: Meal, lib: Library, key: MacroKey) {
   const source = lib.food[m.foodId]
   const prior = mealMacros(m, source)
@@ -44,7 +49,13 @@ export function swaps(m: Meal, lib: Library, key: MacroKey) {
       const score =
         Math.abs(prior.kcal - macros.kcal) / (prior.kcal + 1) +
         (food.category === source.category ? 0 : 0.15) +
-        Math.abs(Math.log(next.grams / food.portion)) * 0.1
+        Math.abs(Math.log(next.grams / food.portion)) * 0.1 -
+        (coreSwaps[key].includes(food.id) ? 0.5 : 0) -
+        (key === 'carbs' &&
+        ['谷物', '薯类'].includes(source.category) &&
+        ['谷物', '薯类'].includes(food.category)
+          ? 0.35
+          : 0)
       return [{ next, food, macros, score }]
     })
     .sort((a, b) => a.score - b.score)

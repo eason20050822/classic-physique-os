@@ -116,6 +116,8 @@ export const exerciseNames: Record<string, string> = {
   'quad-09': '高脚杯深蹲',
   'quad-10': '反向北欧挺身',
   'quad-11': '腰带深蹲',
+  'quad-12': '坐姿水平腿推',
+  'quad-13': '背垫式V型深蹲',
   'ham-01': '坐姿腿弯举',
   'ham-02': '俯卧腿弯举',
   'ham-03': '站姿单腿弯举',

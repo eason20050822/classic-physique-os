@@ -12,7 +12,7 @@
     "build": "npm run typecheck && vite build && node scripts/worker.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "lint": "eslint . --max-warnings 0",
-    "validate": "tsx scripts/validate.ts",
+    "validate": "tsx scripts/validate.ts && tsx scripts/calibrate-menu.ts",
     "test": "vitest run",
     "e2e": "playwright test",
     "check": "npm run validate && npm run lint && npm run test && npm run build"
