@@ -2,7 +2,7 @@
 
 [打开公网应用](https://eason20050822.github.io/classic-physique-os/) · [手机二维码](docs/phone-qr.png) · [首次上线记录](https://github.com/eason20050822/classic-physique-os/actions/runs/52007838787) · [后续发布](https://github.com/eason20050822/classic-physique-os/actions/workflows/deploy-pages.yml)
 
-2026-12-27 北京时间。五个波次均已验收，共 59 个独立工作包。首次公开部署来自 `04d38f0`，生产版本 `forma-1c9027dadbe08a42`。后续增加离线用例和交接文档，应用资源未变。无需在本机启动服务。
+2026-12-27 北京时间。五个波次均已验收，共 59 个独立工作包。首次公开部署来自 `04d38f0`。补充新账号收件指南后，交付包为 `forma-1f007a59e159ac23`。无需在本机启动服务。
 
 ## 已完成模块
 
@@ -19,5 +19,5 @@
 ## 剩余待续点
 
 1. 使用个人档案前了解[存储与备份](README.md#本机存储和备份)。浏览器和导出文件没有单独加密，同一域名的其他网页可能访问存储。敏感数据宜用独立可信域名和私人设备。
-2. 需要跨设备同步时按[配置指南](README.md#选配跨设备同步)执行 [schema.sql](supabase/schema.sql)。先备份，再选择一台设备上传，另一台下载。照片留在本机。需要模型问答时另配[中转服务](relay/README.md)。
+2. 需要跨设备同步时按[配置指南](README.md#选配跨设备同步)执行 [schema.sql](supabase/schema.sql)。按指南为注册确认与登录两种邮件加入验证码。默认发信仅面向项目团队成员。先备份，再选择一台设备上传，另一台下载。照片留在本机。需要模型问答时另配[中转服务](relay/README.md)。
 3. 继续开发先读[契约](docs/CONTRACT.md)与[文件所有权](docs/OWNERS.md)，按[部署与复验](DEPLOY_NOW.md)运行检查。推送 `main` 会自动构建、部署并核对公网版本。

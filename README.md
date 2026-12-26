@@ -46,7 +46,7 @@ FORMA 是一个中文训练和备赛记录工具。手机上记一组、扫一�
 ## 选配跨设备同步
 
 1. 在自己的 Supabase 项目 SQL Editor 中执行 [schema.sql](supabase/schema.sql)。脚本开启行级权限，登录账号只能读自己的档案。更新通过检查版本的函数执行，[Realtime](https://supabase.com/docs/guides/realtime/postgres-changes) 只发布版本变化。
-2. 启用邮件登录，在 Magic Link 邮件模板正文中加入 `{{ .Token }}` 显示验证码。参阅 [Supabase 邮箱验证码](https://supabase.com/docs/guides/auth/auth-email-passwordless)。复制项目 URL 和 [publishable key 或旧版 anon key](https://supabase.com/docs/guides/getting-started/api-keys)。严禁在客户端填写 secret 或 service_role。
+2. 启用邮件登录，在 Confirm sign up 和 Magic link or OTP 两个模板正文中分别加入 `{{ .Token }}`，确保首次确认和再次登录都能收到验证码。参阅 [Supabase 邮箱验证码](https://supabase.com/docs/guides/auth/auth-email-passwordless)。复制项目 URL 和 [publishable key 或旧版 anon key](https://supabase.com/docs/guides/getting-started/api-keys)。严禁在客户端填写 secret 或 service_role。默认发信服务只支持项目团队成员的邮箱，使用其他地址前需配置[自己的邮件服务](https://supabase.com/docs/guides/auth/auth-smtp)。
 3. 用手机在[个人设置 → 云同步](https://eason20050822.github.io/classic-physique-os/#/settings/cloud)验证邮箱。先备份，再选择「上传本机档案」。电脑用同一项目及邮箱登录，选择「下载云端档案」。若已有云端数据，请先确定哪份是希望保留的版本。
 4. 后续修改会同步个人训练、饮食、评分、体检数值和笔记。体验档案和照片仅留本机。发生并发冲突时自动暂停，由你决定保留哪端。断开连接或清除本机档案不会删除云端副本。
 

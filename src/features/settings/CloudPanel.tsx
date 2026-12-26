@@ -80,7 +80,16 @@ export default function CloudPanel({ saveBackup }: { saveBackup: typeof exportBa
                   >
                     邮件模板
                   </a>
-                  里把 Magic Link 正文改为包含 <code>{'{{ .Token }}'}</code> 的验证码邮件。
+                  里分别打开 Confirm sign up（首次确认）和 Magic link or
+                  OTP（再次登录）。两封邮件的正文都要加入 <code>{'{{ .Token }}'}</code>
+                  ，这样新老账号都能收到验证码。
+                </li>
+                <li>
+                  默认发信服务仅支持项目团队成员的邮箱。使用其他邮箱前，请先配置{' '}
+                  <a href="https://supabase.com/docs/guides/auth/auth-smtp" target="_blank" rel="noreferrer">
+                    自己的邮件服务
+                  </a>
+                  。
                 </li>
                 <li>
                   填写同一项目地址、公钥和邮箱。首台设备上传，另一设备首次登录后下载。只使用自己管理且信任的项目。
@@ -140,7 +149,7 @@ export default function CloudPanel({ saveBackup }: { saveBackup: typeof exportBa
               void verifyCode(otp)
             }}
           >
-            <Field label="邮件验证码">
+            <Field label="邮件验证码" hint="只收到链接？请检查注册确认和登录邮件是否都包含验证码。">
               <input
                 value={otp}
                 autoComplete="one-time-code"

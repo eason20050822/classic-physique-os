@@ -46,3 +46,9 @@
 - 增加独立文档导航测试后，重新运行 `npm run check`，277 项单元测试、数据校验、ESLint、`tsc --noEmit`、生产构建和严格子目录探测通过。应用产物字节及版本保持不变。最终 Chromium、Firefox、WebKit 各 70 项，合计 **210 次本地浏览器场景通过**。
 - 公网独立使用三个引擎分别回放 10 项，共 **30 次通过**。覆盖 1440 桌面与 375 触摸视口全部 14 页、建档及调整分化、实吃与备份、关节和睡眠提醒、深链、缺图补齐、断网记组和计时器、断网从空白文档进入全部 14 页。断言检查运行时错误、控制台告警及同源资源失败。使用临时浏览器配置和虚构数据，没有实体手机或供应商账户测试。
 - [交接与续接](../OVERNIGHT_HANDOFF.md)记录功能范围、已验证项及还需真实账户或设备验证的部分。[部署说明](../DEPLOY_NOW.md)包含复验命令。
+
+### 发布复核与收件说明
+
+[第二次发布](https://github.com/eason20050822/classic-physique-os/actions/runs/52008610166)由 `main` 的推送自动触发。GitHub Linux 验证包括全部 70 项 Chromium 场景，构建、发布、版本检查依次通过。
+
+按 [Supabase 邮件验证码](https://supabase.com/docs/guides/auth/auth-email-passwordless)及[默认发信限制](https://supabase.com/docs/guides/auth/auth-smtp)更新站内指南与 README。注册确认和登录邮件均需包含验证码。双端测试新增两种模板提示及默认收件人限制断言。复测时，`npm run check`、三引擎各 70 项、首次激活、受损资源拒绝与双标签升级均通过。生产包 `forma-1f007a59e159ac23` 有 73 项缓存资源，共 4,536,404 字节。真实项目和收件测试仍需自行配置邮件服务。

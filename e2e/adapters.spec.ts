@@ -182,6 +182,14 @@ function database() {
 }
 async function login(page: Page) {
   await visit(page, 'settings/cloud')
+  const setup = page.getByText('首次设置说明', { exact: true })
+  await setup.click()
+  const guide = page.locator('details').filter({ has: setup })
+  await expect(guide).toContainText('Confirm sign up')
+  await expect(guide).toContainText('Magic link or OTP')
+  await expect(guide).toContainText('{{ .Token }}')
+  await expect(guide).toContainText('团队成员')
+  await setup.click()
   await page.getByLabel('项目网址').fill(project)
   await page.getByLabel('Publishable 公钥').fill(mockKey)
   await page.getByLabel('登录邮箱').fill(email)
