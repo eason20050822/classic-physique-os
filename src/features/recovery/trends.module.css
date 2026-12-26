@@ -1,0 +1,193 @@
+.trends {
+  container-type: inline-size;
+}
+.trends button {
+  min-height: 42px;
+}
+.tabs > div {
+  display: flex;
+}
+.tabs button {
+  padding-inline: 8px;
+  min-height: 40px;
+}
+.caption,
+.caption > div,
+.legend,
+.readout,
+.diary,
+.sources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.caption {
+  justify-content: space-between;
+  min-height: 61px;
+  gap: 6px 10px;
+  font-size: 0.813rem;
+  color: var(--muted);
+  padding-block: 12px;
+}
+.caption > div {
+  gap: 6px 12px;
+}
+.caption b {
+  font-size: 1.625rem;
+  color: var(--text);
+}
+.legend {
+  gap: 6px;
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.chart {
+  position: relative;
+  font-size: 0.813rem;
+  color: var(--muted);
+  height: 176px;
+  margin-right: 15px;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: crosshair;
+  border-radius: 7px;
+}
+.chart svg {
+  display: block;
+}
+.tick {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  line-height: 1;
+  white-space: nowrap;
+}
+.axis {
+  position: absolute;
+  top: 150px;
+  transform: translateX(-50%);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.readout {
+  justify-content: space-between;
+  margin-block: 6px 10px;
+  color: #dfdfe3;
+  font-size: 0.9375rem;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.readout button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.detail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 13px;
+  margin-inline: -5px;
+}
+.detail > div {
+  min-width: 0;
+  text-align: center;
+  padding-inline: 5px;
+}
+.detail > div:not(:nth-child(3n + 1)) {
+  border-left: 1px solid var(--line);
+}
+.detail dt {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.detail dd {
+  font: 600 clamp(1.625rem, 6.5cqi, 2rem)/1.12 var(--display);
+  margin-top: 4px;
+}
+.detail dd small {
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1;
+}
+.note,
+.diary {
+  color: var(--muted);
+  font-size: 0.875rem;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin-top: 17px;
+}
+.diary {
+  gap: 4px 8px;
+  justify-content: space-between;
+  font-size: 0.813rem;
+  padding-top: 9px;
+}
+.diary + article {
+  margin-top: 10px;
+}
+.diary > span {
+  flex: 1 1 145px;
+}
+.diary button {
+  min-height: 44px;
+}
+.trends > div:last-child p + p {
+  margin-top: 9px;
+}
+.noData {
+  background: var(--surface);
+  border-radius: 11px;
+  color: var(--muted);
+  padding: 19px 15px;
+  text-align: center;
+  font-size: 0.938rem;
+}
+.sources {
+  gap: 9px 15px;
+  margin-top: 12px;
+  font-size: 0.875rem;
+}
+@container (max-width: 390px) {
+  .trends > div:first-child button {
+    padding-inline: 8px;
+    min-height: 38px;
+  }
+  .trends > div:first-child > button {
+    min-height: 44px;
+  }
+  .tabs button {
+    padding-inline: 4px;
+  }
+  .detail dt {
+    font-size: 0.813rem;
+  }
+  .detail dd {
+    font-size: 1.5rem;
+  }
+  .caption > div {
+    gap: 5px 8px;
+  }
+}
+@container (max-width: 290px) {
+  .trends > div:first-child {
+    gap: 6px;
+  }
+  .trends > div:first-child button {
+    padding-inline: 6px;
+  }
+  .detail dd {
+    font-size: 1.375rem;
+  }
+  .detail > div {
+    padding-inline: 2px;
+  }
+  .tabs button {
+    font-size: 0.813rem;
+  }
+}

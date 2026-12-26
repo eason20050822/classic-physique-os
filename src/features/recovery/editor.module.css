@@ -1,0 +1,113 @@
+.form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scale {
+  min-width: 0;
+  padding: 0;
+}
+.scale legend {
+  color: var(--text);
+  font-size: 0.938rem;
+  margin-bottom: 6px;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(48px, 1.25fr);
+  gap: 5px;
+}
+.options button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  min-height: 44px;
+  font-weight: 550;
+}
+.options button:last-child {
+  font-size: 0.875rem;
+}
+.options button[aria-pressed='true'] {
+  color: #211a0f;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.options button:last-child[aria-pressed='true'] {
+  border-color: var(--muted);
+  background: var(--soft);
+  color: var(--text);
+}
+.options button:hover {
+  border-color: var(--gold);
+}
+.endpoints {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  margin-right: max(53px, 20%);
+}
+.joints {
+  display: grid;
+}
+.joint {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  grid-template-columns: 2.5em minmax(0, 1fr) 64px;
+  border-top: 1px solid var(--line);
+  padding-block: 7px;
+  --severity: var(--muted);
+}
+.joint[data-level='clear'] {
+  --severity: var(--green);
+}
+.joint[data-level='watch'] {
+  --severity: var(--gold);
+}
+.joint[data-level='reduce'] {
+  --severity: #ffac72;
+}
+.joint[data-level='stop'] {
+  --severity: var(--red);
+}
+.joint input[type='range'] {
+  width: 100%;
+  accent-color: var(--severity);
+  height: 44px;
+}
+.joint input[type='number'] {
+  color: var(--severity);
+  text-align: center;
+}
+.pair,
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.actions {
+  background: var(--panel);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  position: sticky;
+  bottom: 0;
+  padding-top: 12px;
+  padding-bottom: 10px;
+  margin-bottom: -10px;
+  border-top: 1px solid var(--line);
+  z-index: 1;
+}
+.actions button {
+  min-height: 46px;
+}
+@media (max-width: 370px) {
+  .options {
+    gap: 3px;
+  }
+  .joint {
+    gap: 8px;
+  }
+  .form {
+    gap: 13px;
+  }
+}
