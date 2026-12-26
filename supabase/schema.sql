@@ -35,6 +35,13 @@ begin
      or octet_length(next_profile::text) > 50000000 then
     raise exception 'Invalid profile or revision';
   end if;
+  -- Check-in images belong to this device even if an outdated client forgets to remove them.
+  if exists (
+    select 1 from jsonb_array_elements(next_profile->'days') as records(entry)
+    where coalesce(entry #> '{checkIn,photos}', '{}'::jsonb) <> '{}'::jsonb
+  ) then
+    raise exception 'Check-in photos are device-only';
+  end if;
   if expected=0 then
     insert into public.forma_profiles(owner_id, revision, payload)
     values (uid,1,next_profile) on conflict(owner_id) do nothing returning revision into saved;

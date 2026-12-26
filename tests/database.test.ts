@@ -64,6 +64,16 @@ describe.sequential('内存 PostgreSQL 执行原始 Supabase 脚本', () => {
     await expect(db.exec('update forma_profiles set revision=100')).rejects.toThrow(/permission denied/)
     await expect(db.exec('delete from forma_revisions')).rejects.toThrow(/permission denied/)
   })
+  it('服务端拒绝误传照片，空照片对象可以同步且被拒写入不改变版本', async () => {
+    await login(a)
+    const submit = (photos: Record<string, string>) =>
+      db.query<{ rev: number }>('select public.forma_save(2,$1::jsonb)::integer as rev', [
+        JSON.stringify({ version: 1, person: { name: '档案甲新版' }, days: [{}, { checkIn: { photos } }] }),
+      ])
+    await expect(submit({ front: 'device-image' })).rejects.toThrow(/device-only/)
+    expect((await db.query('select revision::integer from forma_revisions')).rows).toEqual([{ revision: 2 }])
+    expect((await submit({})).rows[0].rev).toBe(3)
+  })
   it('匿名角色和无有效身份的请求均被拒绝', async () => {
     await login('')
     await expect(write(0, '未登录')).rejects.toThrow(/Login required/)
