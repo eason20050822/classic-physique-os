@@ -38,7 +38,13 @@ async function probe(base) {
   const entries = sw.match(/^const files=(\[.+\])$/m)?.[1]
   const version = sw.match(/CACHE=PREFIX\+"(forma-[a-f0-9]+)"/)?.[1]
   assert(entries && version, 'Worker or cache version is missing')
+  if (process.argv[3] !== undefined) {
+    assert.match(process.argv[3], /^forma-[a-f0-9]{16}$/, 'Expected a valid build version')
+    assert.equal(version, process.argv[3], 'The site is serving a different release')
+  }
   const names = JSON.parse(entries)
+  const checksums = JSON.parse(sw.match(/^const checksums=(\{.+\})$/m)?.[1] ?? '{}')
+  assert.deepEqual(Object.keys(checksums).sort(), [...names].sort(), 'Missing resource checksums')
   assert(names.length === new Set(names).size && names.length >= 35, 'Incomplete or duplicated worker list')
   for (const required of [
     './index.html',
@@ -72,6 +78,11 @@ async function probe(base) {
   let bytes = 0
   for (const name of names) {
     const file = cache.get(name)
+    assert.equal(
+      'sha256-' + createHash('sha256').update(file).digest('base64'),
+      checksums[name],
+      'Content mismatch for ' + name,
+    )
     hash.update(name).update(file)
     bytes += file.byteLength
   }

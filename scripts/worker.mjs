@@ -7,7 +7,12 @@ const names = assets
   .map((a) => (a.parentPath + '/' + a.name).replaceAll('\\', '/').replace(/^dist\//, './'))
   .sort()
 const hash = createHash('sha256').update(await readFile(new URL(import.meta.url)))
-for (const name of names) hash.update(name).update(await readFile('dist/' + name))
+const checksums = {}
+for (const name of names) {
+  const file = await readFile('dist/' + name)
+  hash.update(name).update(file)
+  checksums[name] = 'sha256-' + createHash('sha256').update(file).digest('base64')
+}
 const key = 'forma-' + hash.digest('hex').slice(0, 16)
 await writeFile(
   'dist/sw.js',
@@ -15,10 +20,18 @@ await writeFile(
 const PREFIX='forma@'+self.registration.scope+'@'
 const CACHE=PREFIX+${JSON.stringify(key)}
 const files=${JSON.stringify(names)}
+const checksums=${JSON.stringify(checksums)}
 const fetchFiles=(cache,paths)=>cache.addAll(paths.map(path=>new Request(new URL(path,self.registration.scope),{
+  integrity:checksums[path],
   cache:path.startsWith('./assets/')?'default':'reload'
 })))
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>fetchFiles(c,files))))
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const c=await caches.open(CACHE)
+  try{await fetchFiles(c,files)}catch(error){
+    if(!(await c.keys()).length)await caches.delete(CACHE)
+    throw error
+  }
+})()))
 self.addEventListener('message',e=>{
   if(e.data==='forma:claim'&&e.source?.url?.startsWith(self.registration.scope)){
     e.waitUntil(self.clients.claim())

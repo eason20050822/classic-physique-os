@@ -98,7 +98,7 @@ export default function Onboarding({ close }: { close: () => void }) {
             <LockKeyhole size={15} />
             {existing
               ? '已有个人档案。确认替换前，请先备份旧数据。'
-              : '档案与体验数据分开保存。默认仅在此浏览器中可用。'}
+              : '档案与体验数据分开，默认仅存此浏览器。记录未加密，同一域名的其他网页可能读到。'}
           </p>
         </form>
       ) : (

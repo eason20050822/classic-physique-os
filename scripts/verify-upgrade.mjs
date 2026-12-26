@@ -1,14 +1,21 @@
 // Run only against a local build and an ephemeral browser profile.
 // Use two cache namespaces and two versions of index.html without changing dist.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { basename } from 'node:path'
 import { once } from 'node:events'
 import { chromium, expect } from '@playwright/test'
 import { serveStatic } from './preview.mjs'
 import { verifyActivation } from './verify-activation.mjs'
+import { verifyIntegrity } from './verify-integrity.mjs'
 
 let revision = 'initial'
+const source = await readFile('dist/index.html')
+const edition = () =>
+  Buffer.from(source.toString().replace('</head>', '<meta name="edition" content="' + revision + '"></head>'))
+const digest = (bytes) => 'sha256-' + createHash('sha256').update(bytes).digest('base64')
 const server = createServer((req, res) => {
   if (req.url === '/observer') {
     res.writeHead(200, { 'Content-Type': 'text/html' })
@@ -17,17 +24,20 @@ const server = createServer((req, res) => {
   }
   void serveStatic(req, res, (file, bytes) => {
     if (basename(file) === 'sw.js')
-      return Buffer.from(bytes.toString().replace(/forma-[a-f0-9]{16}/, 'forma-test-' + revision))
-    if (basename(file) === 'index.html')
       return Buffer.from(
-        bytes.toString().replace('</head>', '<meta name="edition" content="' + revision + '"></head>'),
+        bytes
+          .toString()
+          .replace(/forma-[a-f0-9]{16}/, 'forma-test-' + revision)
+          .replace(digest(source), digest(edition())),
       )
+    if (basename(file) === 'index.html') return edition()
     return bytes
   })
 })
 const browser = await chromium.launch()
 try {
   await verifyActivation(browser)
+  await verifyIntegrity(browser)
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const root = 'http://127.0.0.1:' + server.address().port

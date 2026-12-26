@@ -24,8 +24,13 @@ Push-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 try {
     if ((Get-FormaGitHubField 'user' '.login') -cne $Owner) { throw "Sign in to gh as $Owner." }
     if ((& git branch --show-current) -cne 'main') { throw 'Check out the main branch.' }
-    if ((& git remote get-url origin) -cne $remote -or (& git remote get-url --push origin) -cne $remote) {
-        throw "Expected origin $remote."
+    $fetchUrls = @(& git remote get-url --all origin)
+    if ($LASTEXITCODE -ne 0 -or $fetchUrls.Count -ne 1 -or $fetchUrls[0] -cne $remote) {
+        throw "Expected one fetch URL for origin, $remote."
+    }
+    $pushUrls = @(& git remote get-url --push --all origin)
+    if ($LASTEXITCODE -ne 0 -or $pushUrls.Count -ne 1 -or $pushUrls[0] -cne $remote) {
+        throw "Expected one push URL for origin, $remote."
     }
     if ((& git status --porcelain) -or $LASTEXITCODE -ne 0) { throw 'Commit reviewed changes before publishing.' }
     if (-not (Test-Path -LiteralPath '.github/workflows/deploy-pages.yml')) { throw 'Missing Pages workflow.' }
