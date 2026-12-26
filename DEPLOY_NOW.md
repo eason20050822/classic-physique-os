@@ -1,0 +1,26 @@
+# 上线与复验
+
+[访问 FORMA](https://eason20050822.github.io/classic-physique-os/) · [查看部署任务](https://github.com/eason20050822/classic-physique-os/actions/workflows/deploy-pages.yml)
+
+## 这个仓库
+
+推送已审核的提交到 `main` 即可触发 [Pages 工作流](.github/workflows/deploy-pages.yml)。首次使用时，在项目根目录运行下面两行 PowerShell。已有对应账号的 GitHub CLI 会话可跳过第一行。
+
+```powershell
+gh auth login --hostname github.com --git-protocol https --web --scopes workflow
+.\scripts\publish.ps1
+```
+
+脚本只接受 `eason20050822` 和项目指定的 HTTPS 远程地址。工作树应干净。它核对账号和远程，按需创建公开仓库、推送当前提交并选择 Actions 作为 Pages 来源。若远程已是同一提交，则手动触发一次构建。不会强推，不会将已有私有仓库改为公开。可追加 `-PreflightOnly` 只读检查。
+
+[GitHub 自定义 Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)和[站点 API](https://docs.github.com/en/rest/pages/pages)说明了构建与发布权限。若账号或组织策略禁用 Pages，先由项目管理员恢复权限。
+
+## 验收
+
+- 在 Node.js 24 下执行 `npm ci`、`npx playwright install --only-shell chromium`、`npm run check`、`npm run e2e`。本地测试使用独立端口和严格的仓库子路径，不存在的文件返回 404。
+- 工作流的 Publish 步骤成功后，执行 `npm run probe -- https://eason20050822.github.io/classic-physique-os/`，检查 HTTPS、资源类型、清单、图标、作用域和整批文件的内容哈希。首次发布可能需要等待边缘缓存刷新。
+- 打开[动作深链](https://eason20050822.github.io/classic-physique-os/#/exercises/lat-01)并刷新，在「个人设置 → 使用偏好」确认离线就绪。版本更新后关闭所有 FORMA 标签再重新打开。
+
+## 换域名
+
+静态产物为 `dist/`，入口使用 [Vite 相对基址](https://vite.dev/guide/build.html#relative-base)和哈希路由。另附 [Vercel](vercel.json) 与 [Cloudflare 静态资源](wrangler.toml) 配置。部署到其他域名、仓库名或浏览器前请先导出带照片的 JSON，再在新地址导入。生产站点无需后台密钥。可选的 [独立问答中转](relay/README.md) 需按新域名设置允许来源。
