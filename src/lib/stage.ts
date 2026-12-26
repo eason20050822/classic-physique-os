@@ -1,6 +1,6 @@
-import type { Day, Library, PeakLog, Profile, Tone } from '@/types'
+import type { Day, Library, PeakLog, Profile, Tone, Phase, Target } from '@/types'
 import { addDays, clamp, diffDays, getDay, lastWeight, round, signed } from './time'
-import { targetsFor } from './diet'
+import { targetsFor, energy } from './diet'
 
 export interface LookResult {
   title: '先补记录' | '偏干瘪' | '饱满清晰' | '线条偏软' | '信号不一致' | '先查安全'
@@ -100,28 +100,54 @@ export function assessLook(log: PeakLog, current?: number, previous?: number, un
     tone: 'blue',
   }
 }
+// A manually selected date always wins. Only an actual contest goal
+// transitions automatically. A general fat-loss block has no stage week.
+export function phaseAt(profile: Profile, date: string): Phase {
+  const logged = getDay(profile, date).phase
+  if (logged) return logged
+  const { phase, show, goal } = profile.person
+  const remaining = diffDays(show, date)
+  if (goal === '备赛' && (phase === '备赛' || phase === '巅峰周')) {
+    if (remaining < 0) return '恢复'
+    if (remaining <= 7) return '巅峰周'
+  }
+  return phase
+}
+export function fatAt(profile: Profile, date: string) {
+  const recent = profile.days
+    .filter((d) => d.date <= date && d.bodyFat !== undefined)
+    .sort((a, b) => b.date.localeCompare(a.date))[0]
+  return recent?.bodyFat ?? profile.person.bodyFat
+}
+export function peakTarget(profile: Profile, lib: Library, date: string, asOf = date): Target {
+  const anchor = addDays(profile.person.show, -7)
+  const reference = asOf < date ? asOf : date
+  const weight = lastWeight(profile, reference < anchor ? reference : anchor)
+  const base = targetsFor({ ...profile.person, bodyFat: fatAt(profile, reference) }, weight, '休息', '巅峰周')
+  const dayOffset = diffDays(date, profile.person.show)
+  const entry = lib.peakPlan.find((p) => p.offset === dayOffset)
+  const factor = base.protected ? 1 : clamp(entry?.carbFactor ?? 1, 0.8, 1.2)
+  const carbs = Math.round(base.carbs * factor)
+  const kcal = energy({ ...base, carbs })
+  return { ...base, carbs, kcal, fiber: Math.round(kcal * 0.014) }
+}
 export function peakCalendar(profile: Profile, lib: Library, date: string) {
-  const show = profile.person.show
-  const anchor = addDays(show, -7)
-  const referenceDate = date < anchor ? date : anchor
-  const weight = lastWeight(profile, referenceDate)
-  const base = targetsFor(profile.person, weight, '休息', '巅峰周')
   return lib.peakPlan.map((entry) => {
-    const when = addDays(show, entry.offset),
+    const when = addDays(profile.person.show, entry.offset),
       day = getDay(profile, when)
-    const value = base.protected ? 1 : clamp(entry.carbFactor, 0.8, 1.2)
+    const base = peakTarget(profile, lib, when, date)
     return {
       ...entry,
       date: when,
       selected: date === when,
       day,
-      carbs: Math.round(base.carbs * value),
+      carbs: base.carbs,
       sodium: base.sodium,
       potassium: base.potassium,
       water: base.water,
       protected: base.protected,
       difference: diffDays(when, date),
-      change: round((value - 1) * 100, 0),
+      change: base.protected ? 0 : round((entry.carbFactor - 1) * 100, 0),
     }
   })
 }

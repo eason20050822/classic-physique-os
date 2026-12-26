@@ -2,7 +2,8 @@ import type { Advice, Brain, Library, Profile, Route } from '@/types'
 import { labFlags, markers } from '@/data/health'
 import { jointInstructions } from '@/data/load-guides'
 import { beginnerFocus } from '@/data/seasons'
-import { intakeFor } from './diet'
+import { physiquePriorities } from './priorities'
+import { intakeFor, mealInProgress } from './diet'
 import { energyBalance } from './energy'
 import { isWork } from './training'
 import { addDays, mean, fmt, signed } from './time'
@@ -17,8 +18,9 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
   const start = addDays(date, -6),
     prior = b.days14.filter((d) => d.date < start),
     days = b.days7
-  const meals = days.map((d) => intakeFor(d, lib)).filter((n) => n !== undefined)
-  const deficits = days.map((d) => energyBalance(profile, d, lib)?.deficit)
+  const completeDays = days.filter((d) => !mealInProgress(d, date))
+  const meals = completeDays.map((d) => intakeFor(d, lib)).filter((n) => n !== undefined)
+  const deficits = completeDays.map((d) => energyBalance(profile, d, lib)?.deficit)
   const meanDeficit = mean(deficits),
     kcal = mean(meals.map((m) => m.kcal)),
     protein = mean(meals.map((m) => m.protein))
@@ -44,6 +46,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
     if (!tasks.some((t) => t.id === 'week-' + id)) tasks.push({ id: 'week-' + id, task, why, to })
   }
   const lead = beginnerFocus(profile.person)
+  const priorities = physiquePriorities(profile, date, b, lib)
   const has = (key: string) => b.alerts.some((a) => a.key === key)
   if (b.pause) {
     add('pause', '暂停高强度训练，先处理今天的警报。', b.alerts[0].simple, b.alerts[0].to ?? 'health')
@@ -155,7 +158,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
     add(
       'food',
       '挑两个训练日和一个休息日，完整记录三餐、加餐、用油与饮料。',
-      '本周只有 ' + b.loggedMeals + ' 天有饮食记录，少记一餐就会放大估算缺口。',
+      '有 ' + b.loggedMeals + ' 天可用于比较。今天还有计划餐未记时，暂不计入周均，减少估算偏差。',
       'nutrition',
     )
   if (!b.pause && !b.deload && trainingDays < Math.min(2, profile.person.frequency))
@@ -198,6 +201,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
       tone: 'blue',
       to: 'checkin',
     })
+  if (priorities.rows.length && !b.pause) context.push(priorities.rows[0].advice)
   if (b.phase === '巅峰周' && !b.pause)
     add('stage', '演练一次五个规定动作，复核比赛日物品。', '保留充足体力，以完成上台流程为目标。', 'peak')
   if (!recent || b.waistDelta === undefined)
@@ -243,6 +247,7 @@ export function weeklyReport(profile: Profile, date: string, b: Brain, lib: Libr
     meanDeficit,
     kcal,
     protein,
+    priorities,
     context,
     tasks,
   }

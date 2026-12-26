@@ -38,6 +38,14 @@ export function validProfile(input: unknown, lib: Library) {
   const programs = [...lib.programs, ...p.programs]
   const plans = new Set(programs.map((v) => v.id))
   if (plans.size !== programs.length || !plans.has(p.person.programId)) throw new Error('训练模板缺失或重名')
+  if (p.schedule) {
+    p.schedule.sort((a, b) => a.date.localeCompare(b.date))
+    for (const [i, entry] of p.schedule.entries()) {
+      const plan = programs.find((x) => x.id === entry.programId)
+      if (!plan || entry.startIndex >= plan.days.length) throw new Error('历史排课失效 ' + entry.date)
+      if (i && entry.date === p.schedule[i - 1].date) throw new Error('同一天重复启用训练模板')
+    }
+  }
   const check = (id: string) => {
     if (!Object.hasOwn(lib.exercise, id)) throw new Error('找不到动作 ' + id)
   }

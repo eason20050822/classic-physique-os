@@ -13,7 +13,7 @@
 ## 联动与数据
 
 - 读取 useApp() 的 profile、day、date、brain、lib、mode、pro、route、param 等，写入只用 editProfile、editDay、patchDay 等原生方法，勿另建一份全局状态。日期和档案变更时外壳将以 mode+date 重新挂载页面，表单需要在同日记录被修改时保持同步。公开模拟的时间可回放 112 天，不得预读未来数据用于诊断。个人数据总是独立。任何硬编码提醒和录入都要对应当前日期。
-- @/state/overlays 的 openCalendar() 打开含日期与 16 周进度的总时间轴。openQuickLog() 快记晨重、体脂、腰围、睡眠、步数，openChat() 调出可选 AI 对话设置与问答。@/state 的 setDate(iso)、setPhase(phase)、setMode(mode)、notify(text,tone?)、openOnboarding()。来源由 @/data 的 references、sourcesFor(动作或器械 ID)、fdcIds 供用。动作详情 navigate('exercises', id)，器械 navigate('equipment', id)，未知 param 平稳忽略。筛选页切换详情时尽量保留搜索和页位置。
+- @/state/overlays 的 openCalendar() 打开含日期与 16 周进度的总时间轴。openQuickLog() 快记晨重、体脂、腰围、睡眠、步数，openChat() 调出可选 AI 对话设置与问答。@/state 的 setDate(iso)、setPhase(phase)、setMode(mode)、notify(text,tone?)、openOnboarding()。来源由 @/data 的 references、sourcesFor(动作或器械 ID)、fdcIds 供用。参考文献可用 @/data/sources 的 citation(url) 取得 name、label、doi，食物链接 foodSource(fdcIds[id])。动作详情 navigate('exercises', id)，器械 navigate('equipment', id)，未知 param 平稳忽略。筛选页切换详情时尽量保留搜索和页位置。
 - 动作占用手动替换调用 @/state/session 的 swapToday([{from:已显示的动作ID,to:目标ID}])。仅限当天已有计划内的动作。用 @/lib/substitution 中 swapInfo(a,b).label 展示主肌、路径、计量单位变化，若有不适，使用 eligibleSwap(a,b,brain.soreJoints) 过滤。允许从替代项恢复到原动作。避痛一键全部替换用 applyCoachSwaps()，brain.swaps 列出前后与关节。两个接口都返回 boolean，自带通知，不会改写历史组，brain.pause 禁止自动继续训练。有不适而无匹配就提示暂停该动作。标注轻载试做、仍痛就停，不承诺康复。动作负荷说明和单位见 @/data/load-guides，肌群解剖图与照片索引见 @/data/illustrations。
 - 日期处理 @/lib/time，id 用 uid()。使用 dev dependencies 自带 npx prettier --write src/features/你的目录 与 npx eslint src/features/你的目录 --max-warnings 0、npx tsc --noEmit --pretty false 后只核对自己目录的报错。主控统一构建、验收及浏览器测试。严禁启动服务、安装依赖、修改别人的文件或写 git。按规定时间提前返还便于总装。
 
@@ -30,15 +30,15 @@
 
 ### nutrition
 
-动态碳循环饮食与餐单实验室。优先展示实时总热量、蛋白、碳水、脂肪进度条与目标，纤维、饮水、钠钾和饮水记录。@/lib/diet、mealPlan、@/data/menu，联动当天训练日类型与阶段、手动切换 day.dayType，说明调整。自定义五六餐，三类真实方案一键生成计划、修改每项生重或熟重/即食、出成率校准、按蛋白或碳水等量替换联动差额、增删食物、改餐次、确认每餐已吃/撤回、全天汇总直录与实际摄入口径清楚。day.menu 是计划，day.meals 是吃过的，确认后才计入。重建不能抹去实际记录，切换汇总需明确确认。食材完整检索、分类、查每100g详情与 FDC 来源、直接记入或加入计划。围训练营养与分级补剂完整信息（含注意事项、时间、用量和来源）分面板。public/images/meals.webp 为 3×3 图集，首行 3 张匹配三套菜单，另有鱼、燕麦、三文鱼、鸡蛋、乳清、蔬菜。避免营养学精度夸张。
+动态碳循环饮食与餐单实验室。优先展示实时总热量、蛋白、碳水、脂肪进度条与目标，纤维、饮水、钠钾和饮水记录。@/lib/diet、mealPlan、@/data/menu，联动当天训练日类型与阶段、手动切换 day.dayType，说明调整。自定义五六餐，三类真实方案一键生成计划、修改每项生重或熟重/即食、出成率校准、按蛋白或碳水等量替换联动差额、增删食物、改餐次、确认每餐已吃/撤回、全天汇总直录与实际摄入口径清楚。day.menu 是计划，day.meals 是吃过的，确认后才计入。重建不能抹去实际记录，切换汇总需明确确认。食材完整检索（@/data/food-names.json 为按 food.id 的英文原名）、分类、查每100g详情与 FDC 来源、直接记入或加入计划。围训练营养与分级补剂完整信息（含注意事项、时间、用量和来源）分面板。public/images/meals.webp 为 3×3 图集，首行 3 张匹配三套菜单，另有鱼、燕麦、三文鱼、鸡蛋、乳清、蔬菜。避免营养学精度夸张。
 
 ### programs
 
-训练模板与自定义方案。可浏览和启用所有 9 套模板及个人计划、看分化天数和周容量、逐日逐动作目标与技术卡。支持完整复制、新建、改名、增删训练日或休息、按库搜索添加替换删除动作、重排顺序、设置组数次数范围/等长秒数负重行走米数、RIR、休息。保存要符合全部 Zod 规则，计划内同一天不重复动作。更换当前计划应能选择当天从哪节课开始，注意跨天轮转和保留过去日志。不得删有历史引用计划。@/lib/training.sessionFor、programFor 和 @/data/load-guides。
+训练模板与自定义方案。可浏览和启用所有 9 套模板及个人计划、看分化天数和周容量、逐日逐动作目标与技术卡。支持完整复制、新建、改名、增删训练日或休息、按库搜索添加替换删除动作、重排顺序、设置组数次数范围/等长秒数负重行走米数、RIR、休息。保存要符合全部 Zod 规则，计划内同一天不重复动作。更换当前计划应能选择当天从哪节课开始，注意跨天轮转和保留过去日志。启用计划时 editProfile(p=>scheduleProgram(p,lib,date,plan.id,选中零基索引))，使用 @/lib/schedule，已有计划检查 isProgramUsed(p,id) 为真时不可删除或直接覆盖，请另存副本。@/lib/training.sessionFor、programFor 和 @/data/load-guides。
 
 ### physique
 
-体型遥测和古典比例。用 @/lib/physique 所有计算。身高/赛制选择、IFBB Pro 与 NPC 男子古典体重上限（注明净高分档、资格用途、女性使用说明、体重差距与官方链接），七项围度含肩峰直线宽和肩围分开测，录入、改值、删除、估算体脂、测量方式，自定义目标与恢复默认比例，不误称官方科学比例。雷达图和差距 cm 比较条，肩腰比和大腿腰比，弱项排序、说明与针对性动作入口。阶段切换、比赛日修改、倒计时、晨重与 7 日均重和速度预警，历史趋势与上一期变化。@/data/seasons、@/lib/physique、@/data/evidence。可调用 openCalendar。
+体型遥测和古典比例。用 @/lib/physique 所有计算。身高/赛制选择、IFBB Pro 与 NPC 男子古典体重上限（注明净高分档、资格用途、女性使用说明、体重差距与官方链接），七项围度含肩峰直线宽和肩围分开测，录入、改值、删除、估算体脂、测量方式，自定义目标与恢复默认比例，不误称官方科学比例。雷达图和差距 cm 比较条，肩腰比和大腿腰比，弱项排序、说明与针对性动作入口，优先复用 @/lib/priorities.physiquePriorities(profile,date,brain,lib)，仅有目标时使用 focus 的待核实建议。阶段切换、比赛日修改、倒计时、晨重与 7 日均重和速度预警，历史趋势与上一期变化。@/data/seasons、@/lib/physique、@/data/evidence。可调用 openCalendar。
 
 ### checkin
 
@@ -54,7 +54,7 @@
 
 ### peak
 
-巅峰周与造型工作室。分区显示 @/lib/stage.peakCalendar 联动的 D−7 至 D0 八日规划、曲线与每日实测编辑（碳水、饮水、钠钾、训练负荷与有氧），明确规划与实际区别，任何日期编辑不污染另一日。晨重和昨日对比、血管/饱满/持水评分交互、assessLook 的平实解读与专业依据，保守原则与异常中止提示，不做断水、利尿、操纵钠钾。5 项规定造型完整分解，使用 public/images/poses.webp 和 @/data/illustrations 里的 poseFrames/plateSize 精准裁切单项原画。每日真空腹进阶，计时或勾选，舞台油彩与赛前充血热身清单逐项保存 day.completed，避免与周报 id 冲突。
+巅峰周与造型工作室。分区显示 @/lib/stage.peakCalendar 联动的 D−7 至 D0 八日规划、曲线与每日实测编辑（碳水、饮水、钠钾、训练负荷与有氧），明确规划与实际区别，任何日期编辑不污染另一日。饮水和有氧分钟由 editDay 双向同步；碳水、钠、钾从实际摄入 intakeFor 供一键抄入当天实测，原食物日志独立保留，明确数据来自哪一边。晨重和昨日对比、血管/饱满/持水评分交互、assessLook 的平实解读与专业依据，保守原则与异常中止提示，不做断水、利尿、操纵钠钾。5 项规定造型完整分解，使用 public/images/poses.webp 和 @/data/illustrations 里的 poseFrames/plateSize 精准裁切单项原画。每日真空腹进阶，计时或勾选，舞台油彩与赛前充血热身清单逐项保存 day.completed，避免与周报 id 冲突。
 
 ### recovery
 

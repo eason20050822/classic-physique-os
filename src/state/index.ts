@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { demoDate } from '@/data/registry'
 import { assess } from '@/lib/brain'
+import { phaseAt } from '@/lib/stage'
 import { getDay, today } from '@/lib/time'
 import { isoDate, routes } from '@/types'
 import type { AppState, Day, Library, Mode, Phase, Profile, Route, Tone } from '@/types'
@@ -165,7 +166,17 @@ export function editDay(update: (draft: Day) => void, date = state.date) {
   if (!isoDate.safeParse(date).success) return false
   return editProfile((profile) => {
     const day = getDay(profile, date)
+    const water = day.water,
+      minutes = day.recovery?.minutes,
+      peakWater = day.peak?.water,
+      peakMinutes = day.peak?.cardio
     update(day)
+    if (day.peak) {
+      if (day.water !== water) day.peak.water = day.water
+      else if (day.peak.water !== peakWater) day.water = day.peak.water
+      if (day.recovery?.minutes !== minutes) day.peak.cardio = day.recovery?.minutes
+      else if (day.peak.cardio !== peakMinutes) day.recovery = { ...day.recovery, minutes: day.peak.cardio }
+    }
     if (!profile.days.includes(day)) profile.days.push(day)
   })
 }
@@ -186,10 +197,11 @@ export function patchDay(patch: Partial<Omit<Day, 'date'>>, date = state.date) {
 }
 export function setPhase(phase: Phase) {
   return editProfile((p) => {
-    for (const prev of p.days) if (prev.date < state.date && !prev.phase) prev.phase = p.person.phase
+    for (const prev of p.days) if (prev.date < state.date && !prev.phase) prev.phase = phaseAt(p, prev.date)
     p.person.phase = phase
     const d = p.days.find((d) => d.date === state.date)
     if (d) d.phase = phase
+    else p.days.push({ ...getDay(p, state.date), phase })
   })
 }
 export async function initialize(lib: Library, demo: Profile) {

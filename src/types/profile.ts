@@ -135,7 +135,7 @@ export const PeakLogSchema = z
     sodium: range(0, 50000),
     potassium: range(0, 50000),
     load: count(100),
-    cardio: count(600),
+    cardio: count(720),
   })
   .partial()
 export type PeakLog = z.infer<typeof PeakLogSchema>
@@ -197,6 +197,10 @@ export const ProfileSchema = z
     version: z.literal(1),
     person: personSchema,
     programs: z.array(ProgramSchema).max(100),
+    schedule: z
+      .array(z.strictObject({ date: isoDate, programId: id, startIndex: count(13) }))
+      .max(2000)
+      .optional(),
     days: z.array(DaySchema).max(20000),
     favorites: z.array(id).max(2000),
     equipmentNotes: z.record(id, z.string().max(500)).optional(),

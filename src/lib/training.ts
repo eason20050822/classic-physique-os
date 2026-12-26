@@ -13,6 +13,7 @@ import type {
 } from '@/types'
 import { loadGuide, extraCandidates } from '@/data/load-guides'
 import { muscles } from '@/types'
+import { phaseAt } from './stage'
 import { swapInfo, substituteItem, eligibleSwap } from './substitution'
 import { clamp, diffDays, fmt, getDay, mean, round } from './time'
 
@@ -32,18 +33,28 @@ export function programFor(person: Person) {
 export function sessionFor(profile: Profile, date: string, lib: Library) {
   const day = getDay(profile, date)
   const all = [...profile.programs, ...lib.programs]
-  const plan = all.find((p) => p.id === (day.programId ?? profile.person.programId)) ?? lib.programs[0]
+  const last = profile.schedule?.findLast((a) => a.date <= date)
+  const plan =
+    all.find((p) => p.id === (day.programId ?? last?.programId ?? profile.person.programId)) ??
+    lib.programs[0]
   const count = plan.days.length
+  const distance =
+    last && plan.id === last.programId
+      ? diffDays(date, last.date) + last.startIndex
+      : diffDays(date, profile.person.start)
   const sessionIndex =
     day.sessionIndex !== undefined && day.sessionIndex < count
       ? day.sessionIndex
-      : ((diffDays(date, profile.person.start) % count) + count) % count
+      : ((distance % count) + count) % count
   const src = plan.days[sessionIndex]
   const session = {
     ...src,
     items: src.items.map((item) => substituteItem(item, day.substitutions?.[item.exerciseId], lib)),
   }
-  const dayType: DayType = day.dayType ?? session.type
+  const stageOff =
+    phaseAt(profile, date) === '巅峰周' &&
+    lib.peakPlan.some((p) => p.offset === diffDays(date, profile.person.show) && p.load === 0)
+  const dayType: DayType = day.dayType ?? (stageOff ? '休息' : session.type)
   return { plan, session, sessionIndex, dayType }
 }
 export function weeklyLoads(days: Day[], prior: Day[], lib: Library, person: Person): Load[] {

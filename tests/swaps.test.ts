@@ -1,70 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import lat from '@/data/exercises/lat'
-import grip from '@/data/exercises/grip'
-import quad from '@/data/exercises/quad'
-import triceps from '@/data/exercises/triceps'
-import press from '@/data/exercises/press'
-import { demoDate } from '@/data/registry'
+import { item, lib, profile } from './support/fixture'
 import { eligibleSwap, substituteItem, swapInfo } from '@/lib/substitution'
 import { safeSwaps } from '@/lib/training'
 import { applyCoachSwaps, swapToday } from '@/state/session'
 import { getState, initialize, patchDay, flushStorage } from '@/state'
-import type { Library, Profile, PlanItem } from '@/types'
-
-const exercises = [...lat, ...grip, ...quad, ...triceps, ...press]
-const item: PlanItem = { exerciseId: 'lat-01', sets: 4, minReps: 8, maxReps: 12, rir: 1, rest: 120 }
-const lib: Library = {
-  exercises,
-  exercise: Object.fromEntries(exercises.map((x) => [x.id, x])),
-  equipment: [],
-  machine: {},
-  foods: [],
-  food: {},
-  peri: [],
-  supplements: [],
-  poses: [],
-  drills: [],
-  stageTasks: [],
-  peakPlan: [],
-  programs: [
-    {
-      id: 'classic',
-      name: '背部训练',
-      description: '两组下拉',
-      days: [{ name: '下拉', type: '拉', items: [item] }],
-    },
-  ],
-}
-const profile: Profile = {
-  version: 1,
-  person: {
-    name: '记录员',
-    height: 179,
-    age: 29,
-    weight: 82,
-    fatEstimated: false,
-    sex: '男',
-    years: 2,
-    frequency: 3,
-    activity: 1.45,
-    goal: '备赛',
-    phase: '备赛',
-    show: '2026-11-22',
-    start: '2026-08-03',
-    programId: 'classic',
-    league: 'pro',
-  },
-  programs: [],
-  favorites: [],
-  days: [
-    {
-      date: demoDate,
-      sets: [{ id: 'set-001', exerciseId: 'lat-01', kg: 50, reps: 8, rir: 2, warmup: false, rest: 90 }],
-      meals: [],
-      recovery: { pain: { 肩: 2 } },
-    },
-  ],
-}
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -100,5 +39,11 @@ it('keeps original sets through a second swap, reversal and a severe-pain veto',
   expect(getState().brain.pause).toBe(true)
   expect(applyCoachSwaps()).toBe(false)
   expect(getState().day.sets).toEqual(profile.days[0].sets)
+  patchDay({ peak: { water: 1.4, cardio: 20 } })
+  expect(getState().day.water).toBe(1.4)
+  expect(getState().day.recovery?.minutes).toBe(20)
+  patchDay({ water: 1.6, recovery: { minutes: 25 } })
+  expect(getState().day.peak?.water).toBe(1.6)
+  expect(getState().day.peak?.cardio).toBe(25)
   await flushStorage()
 })

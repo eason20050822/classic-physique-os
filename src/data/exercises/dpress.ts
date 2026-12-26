@@ -450,7 +450,7 @@ export default items
 export const references: string[] = [
   'https://pubmed.ncbi.nlm.nih.gov/26409441/',
   'https://pubmed.ncbi.nlm.nih.gov/24342452/',
-  'https://www.sciencedirect.com/science/article/pii/S1058274613005740',
+  'https://pubmed.ncbi.nlm.nih.gov/24439246/',
   'https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2022.825880/full',
   'https://www.nsca.com/education/podcasts/nsca-coaching-podcast/season-6/season-6-episode-6/',
   'https://www.mdpi.com/1660-4601/17/17/6015',
