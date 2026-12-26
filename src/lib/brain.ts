@@ -191,7 +191,10 @@ export function assess(profile: Profile, date: string, lib: Library): Brain {
           (swaps.length
             ? '可试 ' + swaps[0].to.name + '，空载仍痛就停。'
             : '无痛范围内活动，持续不适请找专业人员评估。'),
-      science: '今日最高不适 ' + pain + '/10。按动作风险标签和主练肌群匹配，仅保留不涉及已报不适的候选。',
+      science:
+        '今日最高不适 ' +
+        pain +
+        '/10。按主肌、计量单位和关节标签筛选，优先相近路径。未标记风险不代表动作一定无痛。',
       tone: 'red',
       to: 'workout',
     })

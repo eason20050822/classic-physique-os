@@ -199,6 +199,7 @@ export const ProfileSchema = z
     programs: z.array(ProgramSchema).max(100),
     days: z.array(DaySchema).max(20000),
     favorites: z.array(id).max(2000),
+    equipmentNotes: z.record(id, z.string().max(500)).optional(),
   })
   .superRefine((p, c) => {
     if (p.person.show < p.person.start) c.addIssue({ code: 'custom', message: '比赛日早于起始日' })

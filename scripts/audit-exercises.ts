@@ -10,7 +10,7 @@ const exercises: Exercise[] = []
 const modules: string[] = []
 for (const file of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
   const raw = readFileSync(path.join(dir, file), 'utf8')
-  if (!raw.includes('export default') || raw.match(/id: '[a-z]+-\d\d'/g)?.length !== 11) continue
+  if (!raw.includes('export default') || (raw.match(/id: '[a-z]+-\d\d'/g)?.length ?? 0) < 11) continue
   const values = await import(pathToFileURL(path.join(dir, file)).href)
   const parsed = ExerciseSchema.array().safeParse(values.default)
   if (!parsed.success) {
@@ -62,9 +62,11 @@ console.log(
 )
 console.log(
   '主目标不同的替换',
-  exercises
-    .filter((e) => e.alternatives.every((id) => map[id] && map[id].muscle !== e.muscle))
-    .map((e) => e.id),
+  exercises.flatMap((e) =>
+    e.alternatives
+      .filter((id) => map[id] && map[id].muscle !== e.muscle)
+      .map((id) => e.name + '→' + map[id].name),
+  ),
 )
 console.log(
   '每张卡中文字数区间',

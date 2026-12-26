@@ -27,7 +27,12 @@ function validate(schema: z.ZodType, input: unknown) {
   } else console.log(file, Array.isArray(input) ? input.length : 'profile', 'valid')
 }
 if (file.includes('demo-prep'))
-  validate(ProfileSchema, typeof data.default === 'function' ? data.default() : data.default)
+  validate(
+    ProfileSchema,
+    typeof data.default === 'function'
+      ? data.default((await import(pathToFileURL(path.resolve('src/data/index.ts')).href)).lib)
+      : data.default,
+  )
 else if (file.includes('practice')) {
   validate(DrillSchema.array(), data.drills)
   validate(StageTaskSchema.array(), data.stageTasks)

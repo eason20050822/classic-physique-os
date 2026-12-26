@@ -18,8 +18,8 @@
     "check": "npm run validate && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
-    "@fontsource/barlow-condensed": "^5.2.6",
     "@fontsource-variable/inter": "^5.2.6",
+    "@fontsource/barlow-condensed": "^5.2.6",
     "@supabase/supabase-js": "^2.89.0",
     "lucide-react": "^0.562.0",
     "react": "^19.2.3",
@@ -28,18 +28,18 @@
     "zod": "^4.2.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.57.0",
+    "@tailwindcss/vite": "^4.1.18",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.2",
-    "@playwright/test": "^1.57.0",
-    "@tailwindcss/vite": "^4.1.18",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^6.1.1",
     "globals": "^16.5.0",
     "prettier": "^3.7.4",
-    "sharp": "^0.34.5",
     "tailwindcss": "^4.1.18",
     "tsx": "^4.21.0",
     "typescript": "~5.9.3",

@@ -42,6 +42,8 @@ export function validProfile(input: unknown, lib: Library) {
     if (!Object.hasOwn(lib.exercise, id)) throw new Error('找不到动作 ' + id)
   }
   for (const plan of p.programs) for (const d of plan.days) for (const item of d.items) check(item.exerciseId)
+  for (const key of Object.keys(p.equipmentNotes ?? {}))
+    if (!Object.hasOwn(lib.machine, key)) throw new Error('找不到器械 ' + key)
   for (const fav of p.favorites)
     if (
       !Object.hasOwn(lib.exercise, fav) &&

@@ -13,6 +13,7 @@ import type {
 } from '@/types'
 import { loadGuide, extraCandidates } from '@/data/load-guides'
 import { muscles } from '@/types'
+import { swapInfo, substituteItem, eligibleSwap } from './substitution'
 import { clamp, diffDays, fmt, getDay, mean, round } from './time'
 
 export const isWork = (s: TrainingSet) => !s.warmup && s.rir <= 4 && s.reps > 0
@@ -40,10 +41,7 @@ export function sessionFor(profile: Profile, date: string, lib: Library) {
   const src = plan.days[sessionIndex]
   const session = {
     ...src,
-    items: src.items.map((item) => ({
-      ...item,
-      exerciseId: day.substitutions?.[item.exerciseId] ?? item.exerciseId,
-    })),
+    items: src.items.map((item) => substituteItem(item, day.substitutions?.[item.exerciseId], lib)),
   }
   const dayType: DayType = day.dayType ?? session.type
   return { plan, session, sessionIndex, dayType }
@@ -101,10 +99,12 @@ export function safeSwaps(ids: string[], sore: Joint[], lib: Library) {
     if (!active.length) continue
     const to = [...from.alternatives, ...(extraCandidates[from.id] ?? [])]
       .map((k) => lib.exercise[k])
-      .filter(
-        (e) => e && !used.has(e.id) && e.muscle === from.muscle && !e.caution.some((j) => sore.includes(j)),
-      )
-      .sort((a, b) => Number(b.curve === from.curve) - Number(a.curve === from.curve))[0]
+      .filter((e) => e && !used.has(e.id) && eligibleSwap(from, e, sore))
+      .sort(
+        (a, b) =>
+          Number(swapInfo(from, b).samePattern) - Number(swapInfo(from, a).samePattern) ||
+          Number(b.curve === from.curve) - Number(a.curve === from.curve),
+      )[0]
     if (to) {
       items.push({ from, to, joints: active })
       used.add(to.id)
