@@ -37,4 +37,11 @@ export async function noOverflow(page: Page) {
   const sizes = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])
   expect(sizes[0]).toBeLessThanOrEqual(sizes[1] + 1)
 }
-export const onPhone = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } as const
+// Firefox supports the touch viewport, but not the mobile meta viewport emulation option.
+export const onPhone = {
+  viewport: { width: 375, height: 812 },
+  isMobile: async ({ browserName }, provide) => {
+    await provide(browserName !== 'firefox')
+  },
+  hasTouch: true,
+} satisfies Parameters<typeof test.use>[0]

@@ -284,7 +284,11 @@ for (const [i, d] of profile.days.entries()) {
   if (i >= 104) assert(d.peak && d.peak.carbs && d.peak.water, d.date + ' 巅峰周记录不完整')
   const b = assess(profile, d.date, lib)
   assert(Number.isFinite(b.readiness) && b.readiness >= 0 && b.readiness <= 100)
-  assert(JSON.stringify(b).match(/\bNaN\b|Infinity/) == null, '教练分析含非数值 ' + d.date)
+  // JSON normally converts NaN and infinities to null. Check each number first.
+  JSON.stringify(b, (field, value: unknown) => {
+    if (typeof value === 'number') assert(Number.isFinite(value), d.date + ' 教练分析含非有限数值 ' + field)
+    return value
+  })
 }
 assert(sessions >= 60 && sets >= 500 && photos >= 16 && health >= 3 && peak >= 8, '模拟赛季密度检查失败')
 const rehearsals = profile.days.flatMap((day) => day.completed ?? [])

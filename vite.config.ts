@@ -41,9 +41,19 @@ export default defineConfig({
   ],
   test: { include: ['tests/**/*.test.ts'] },
   build: {
+    modulePreload: {
+      // Dynamic routes can import shared code from the entry, which is already
+      // executing. Do not ask WebKit to preload the entry a second time.
+      resolveDependencies: (_url, dependencies, { hostType }) =>
+        hostType === 'js'
+          ? dependencies.filter((path) => !/^assets\/forma-[^/]+\.js$/.test(path))
+          : dependencies,
+    },
     rollupOptions: {
       output: {
+        entryFileNames: 'assets/forma-[hash].js',
         manualChunks(id) {
+          if (id.includes('node_modules/lucide-react/')) return 'icons'
           if (id.includes('node_modules/@supabase/')) return 'sync'
           if (id.includes('node_modules/recharts/') || id.includes('node_modules/d3-')) return 'charts'
           if (id.includes('node_modules/react-dom/') || id.includes('node_modules/react/')) return 'react'

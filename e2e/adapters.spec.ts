@@ -1,6 +1,15 @@
 import { test, expect, visit, ready } from './fixture'
 import type { Page, WebSocketRoute } from '@playwright/test'
 import type { Profile } from '../src/types'
+// WebKit may dispatch intercepted requests through a registered worker outside
+// Playwright routing. Keep these mocked providers isolated from the network.
+// The real worker and its offline fallback are verified in pwa.spec.ts.
+async function isolateMock(page: Page) {
+  if (page.context().browser()?.browserType().name() !== 'webkit') return
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(Navigator.prototype, 'serviceWorker')
+  })
+}
 const id = '10000000-0000-4000-8000-000000000004'
 const email = 'test@device.invalid'
 const project = 'https://forma-fixture.supabase.co'
@@ -46,7 +55,8 @@ const data = {
 const mockKey = 'sb_publishable_' + 'a'.repeat(28)
 const allHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': '*',
+  'Access-Control-Allow-Headers':
+    'authorization, content-type, apikey, x-client-info, x-supabase-api-version, prefer, accept-profile, content-profile, accept, range',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Content-Type': 'application/json',
 }
@@ -84,6 +94,7 @@ function database() {
       )
   }
   async function mock(page: Page) {
+    await isolateMock(page)
     page.on('dialog', (d) => d.accept())
     await page.route(project + '/**', async (route) => {
       const req = route.request()
@@ -205,7 +216,7 @@ test('two independent devices synchronize only opted-in fields with mocked Supab
     locale: 'zh-CN',
     timezoneId: 'Asia/Shanghai',
     viewport: { width: 375, height: 812 },
-    isMobile: true,
+    isMobile: browser.browserType().name() !== 'firefox',
     hasTouch: true,
   })
   const errors: string[] = []
@@ -260,6 +271,7 @@ test('chat requires explicit send and previews allow-listed data without saving 
   page,
 }) => {
   const calls: Record<string, unknown>[] = []
+  await isolateMock(page)
   await page.route('https://relay.invalid/**', async (route) => {
     const req = route.request()
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: allHeaders })
