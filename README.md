@@ -39,6 +39,8 @@ FORMA 是一个中文训练和备赛记录工具。手机上记一组、扫一�
 
 - 浏览器分别保存体验与个人档案。常规记录使用 localStorage，较大的档案可转入 IndexedDB。第一次联网打开后，在「个人设置 → 使用偏好」确认离线就绪，再断网使用。浏览器可自行回收存储空间。
 - 在[备份与迁移](https://eason20050822.github.io/classic-physique-os/#/settings/backup)导出 JSON。换手机、换域名、清理浏览器或覆盖档案前，请勾选照片并保存一份。导入支持 FORMA v1 及同结构档案，会检查字段、日期和引用关系。
+- 照片选项会保存在此浏览器，并作用于个人设置内的各处导出按钮。取消勾选后，JSON 仍包含体检、训练与笔记等私人信息。紧急恢复入口会尽量导出完整原始档案。
+- 如已下载新版，先保存当前输入，再关闭所有 FORMA 标签页和独立应用窗口。重新打开即可使用新版。首次下载后可在「使用偏好」检查更新或补齐缺失的离线内容。
 - 本地数据与导出文件没有单独加密。GitHub Pages 同一域名下的其他页面可能读取同源存储。敏感数据请使用独立可信域名和私人浏览器配置。不要把照片、备份或凭据提交到公开仓库。
 
 ## 选配跨设备同步
@@ -65,6 +67,7 @@ React、TypeScript、Vite 和 Zod 构成静态应用。生产包使用相对路�
 npx playwright install --only-shell chromium
 npm run check
 npm run e2e
+npm run verify:upgrade
 ```
 
-`check` 依次执行数据校验、餐单校准、ESLint、单元测试、TypeScript、生产构建和子目录资源探测。`e2e` 在生产包上执行浏览器交互测试。另见[部署与公网复验](DEPLOY_NOW.md)、[验收记录](docs/CHECKPOINTS.md)与[数据模型](src/types)。
+`check` 依次执行数据校验、餐单校准、ESLint、单元测试、TypeScript、生产构建和子目录资源探测。`e2e` 在生产包上执行浏览器交互测试。`verify:upgrade` 在本机用两个标签模拟版本更新，检查未提交输入、缓存隔离与断网重开。另见[部署与公网复验](DEPLOY_NOW.md)、[验收记录](docs/CHECKPOINTS.md)与[数据模型](src/types)。

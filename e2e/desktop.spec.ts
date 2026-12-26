@@ -268,3 +268,21 @@ test('invalid quick entry keeps the field and keyboard correction updates the da
     /10月21日.*晨重 88\.1 kg/,
   )
 })
+
+test('keyboard users can move from search through navigation links to a new page', async ({ page }) => {
+  await visit(page)
+  const nav = page.getByRole('navigation', { name: '主导航' })
+  const search = page.getByRole('button', { name: /全站搜索/ })
+  await search.focus()
+  await page.keyboard.press('Shift+Tab')
+  await keyboardFocus(page.getByRole('link', { name: 'FORMA 训练总览' }))
+  await page.keyboard.press('Tab')
+  await keyboardFocus(search)
+  await page.keyboard.press('Tab')
+  await keyboardFocus(nav.getByRole('link', { name: '训练总览', exact: true }))
+  await page.keyboard.press('Tab')
+  await keyboardFocus(nav.getByRole('link', { name: '训练记录', exact: true }))
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/#\/workout$/)
+  await expect(page.getByRole('main').getByRole('heading', { name: '动作清单' })).toBeVisible()
+})

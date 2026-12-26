@@ -80,6 +80,7 @@ function NavItem({
   return (
     <a
       href={'#/' + id}
+      tabIndex={0}
       className={s.item}
       aria-label={name}
       aria-current={active ? 'page' : undefined}
@@ -102,7 +103,7 @@ export function Side({ show }: UI) {
   } = useApp()
   return (
     <aside className={s.sidebar} data-no-terms="">
-      <a href="#/dashboard" aria-label="FORMA 训练总览" className={s.brand}>
+      <a href="#/dashboard" tabIndex={0} aria-label="FORMA 训练总览" className={s.brand}>
         <img alt="" width="44" height="44" src={import.meta.env.BASE_URL + 'forma.svg'} />
         <div>
           <strong>FORMA</strong>

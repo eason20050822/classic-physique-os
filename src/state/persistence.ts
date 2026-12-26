@@ -10,22 +10,47 @@ const dbName = namespace + 'archives'
 function archive<T>(key: string, command: 'get' | 'put' | 'delete', value?: string) {
   return new Promise<T>((resolve, reject) => {
     const open = indexedDB.open(dbName, 1)
-    open.onupgradeneeded = () => open.result.createObjectStore('profiles')
+    let abandoned = false
+    open.onupgradeneeded = () => {
+      if (abandoned) return open.transaction?.abort()
+      try {
+        open.result.createObjectStore('profiles')
+      } catch (error) {
+        open.transaction?.abort()
+        reject(error)
+      }
+    }
     open.onerror = () => reject(open.error)
-    open.onblocked = () => reject(new Error('请关闭其他 FORMA 标签后重试'))
+    open.onblocked = () => {
+      abandoned = true
+      reject(new Error('请关闭其他 FORMA 标签后重试'))
+    }
     open.onsuccess = () => {
       const db = open.result
-      const tx = db.transaction('profiles', command === 'get' ? 'readonly' : 'readwrite')
-      const store = tx.objectStore('profiles')
-      const request =
-        command === 'put' ? store.put(value, key) : command === 'delete' ? store.delete(key) : store.get(key)
-      tx.oncomplete = () => {
-        resolve(request.result)
+      // A blocked request can still open after the caller has already given up.
+      if (abandoned) return db.close()
+      db.onversionchange = () => db.close()
+      try {
+        const tx = db.transaction('profiles', command === 'get' ? 'readonly' : 'readwrite')
+        const store = tx.objectStore('profiles')
+        const request =
+          command === 'put'
+            ? store.put(value, key)
+            : command === 'delete'
+              ? store.delete(key)
+              : store.get(key)
+        tx.oncomplete = () => {
+          db.close()
+          resolve(request.result)
+        }
+        tx.onabort = () => {
+          db.close()
+          reject(tx.error ?? new Error('本地存储事务中断'))
+        }
+      } catch (error) {
+        // A damaged or incompatible database may lack the expected object store.
         db.close()
-      }
-      tx.onabort = () => {
-        reject(tx.error)
-        db.close()
+        reject(error)
       }
     }
   })

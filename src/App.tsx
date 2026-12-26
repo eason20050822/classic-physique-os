@@ -184,6 +184,7 @@ export default function App() {
       <a
         className="jump-main"
         href="#main-content"
+        tabIndex={0}
         onClick={(e) => {
           e.preventDefault()
           document.getElementById('main-content')?.focus()

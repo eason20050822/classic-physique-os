@@ -34,6 +34,8 @@ import { addDays } from '../src/lib/time'
 import { supportingLinks, exercisesForEquipment } from '../src/data/connections'
 import { extraCandidates } from '../src/data/load-guides'
 import { citation, modulesCN } from '../src/data/sources'
+import { evidence } from '../src/data/evidence'
+import { healthLinks } from '../src/data/health'
 import { pantry, menus } from '../src/data/menu'
 import { dictionary, regex } from '../src/data/dictionary'
 import { searchCatalog } from '../src/lib/search'
@@ -310,6 +312,8 @@ const sources = new Set([
   ...lib.peri.map((v) => v.source),
   ...lib.supplements.map((v) => v.source),
   ...lib.equipment.map((v) => v.source!),
+  ...healthLinks.map(([, url]) => url),
+  ...evidence.flatMap((entry) => entry.links.map(([, url]) => url)),
 ])
 for (const [path, refs] of Object.entries(references)) {
   assert(modulesCN[path], '未登记目录标题 ' + path)

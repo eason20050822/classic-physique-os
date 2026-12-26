@@ -18,7 +18,7 @@ const types = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
 }
-const app = createServer(async (req, res) => {
+export async function serveStatic(req, res, transform = (_file, content) => content) {
   try {
     const path = new URL(req.url, 'http://127.0.0.1').pathname
     if (path === base.slice(0, -1)) {
@@ -29,7 +29,7 @@ const app = createServer(async (req, res) => {
     if (!path.startsWith(base) || !['GET', 'HEAD'].includes(req.method)) throw Error()
     const file = resolve(root, decodeURIComponent(path.slice(base.length) || 'index.html'))
     if (!file.startsWith(root + sep) || !Object.hasOwn(types, extname(file))) throw Error()
-    const bytes = await readFile(file)
+    const bytes = transform(file, await readFile(file))
     res.writeHead(200, {
       'Content-Type': types[extname(file)],
       'Cache-Control': 'no-store',
@@ -41,8 +41,9 @@ const app = createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain' })
     res.end('Not found')
   }
-})
+}
 export function preview(requestedPort = 0) {
+  const app = createServer(serveStatic)
   return new Promise((done, reject) => {
     app.once('error', reject)
     app.listen(requestedPort, '127.0.0.1', () => {

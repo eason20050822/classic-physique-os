@@ -1,10 +1,10 @@
 # FORMA 应用契约（W1 冻结）
 
-代码根 D:\健身\classic-form。用户需求原文在上层附件，核心是中文古典健美 PWA，适配手机 375 和桌面 1440，公网 GitHub Pages，满数据模拟季与独立私人记录模式。所有模块在本机零 Key 运转，通过已注册的 useApp 共享数据与 Coach Brain。所有子任务独占文件，禁止更改其他路径、git 操作、安装依赖、服务进程和再次分派。结束后简短报告数量、核验和局限。所有写入 UTF-8。详见 OWNERS.md。
+以本仓库为项目根目录。开发中文古典健美 PWA，适配手机 375 和桌面 1440，公网 GitHub Pages，满数据模拟季与独立私人记录模式。所有模块在本机零 Key 运转，通过已注册的 useApp 共享数据与 Coach Brain。所有子任务独占文件，禁止更改其他路径、git 操作、安装依赖、服务进程和再次分派。结束后简短报告数量、核验和局限。所有写入 UTF-8。详见 OWNERS.md。
 
 ## W2 数据生产约定
 
-1. 阅读 src/types/catalog.ts、src/data/registry.ts 确认结构、ID、目标名称，严格使用枚举与 ID。用 TypeScript 具体类型校验，如 `import type {Exercise} from '@/types'` 和 `const items: Exercise[] = [ ... ]; export default items`。除特殊要求一律默认导出对应类型数组，可用纯函数或元组改善可读性。禁止 any、断言绕过类型、占位符、批量换名重复文案。要满足运行时 Zod 的 min 和 max。用 `npx tsx scripts/check-module.ts src/data/exercises/文件名.ts` 单独核验。只对自己的文件执行 prettier，禁止全项目格式化、git 提交。根目录 powershell 用 Set-Location -LiteralPath 'D:\健身\classic-form' 后执行命令，或指定 workdir。无需写总结文件。
+1. 阅读 src/types/catalog.ts、src/data/registry.ts 确认结构、ID、目标名称，严格使用枚举与 ID。用 TypeScript 具体类型校验，如 `import type {Exercise} from '@/types'` 和 `const items: Exercise[] = [ ... ]; export default items`。除特殊要求一律默认导出对应类型数组，可用纯函数或元组改善可读性。禁止 any、断言绕过类型、占位符、批量换名重复文案。要满足运行时 Zod 的 min 和 max。用 `npx tsx scripts/check-module.ts src/data/exercises/文件名.ts` 单独核验。只对自己的文件执行 prettier，禁止全项目格式化、git 提交。请在仓库根目录执行命令。无需写总结文件。
 2. 每种动作是独立完整的教学卡片，至少区分不同部位、角度、动作路径、器械曲线与限制。simple 至少 18 字且新手一听就会，写一个「怎么做」的关键动作。setup 写站/握距、凳/关节轴对齐或角度。motion 写可观察的起止标志和路径。breathing 给出核心控制和呼吸。tempo 离心、底停、向心、顶停或等长秒数。mechanics 讲力矩与负荷随动作变化，区分机械外力与肌肉张力。shape 说明对古典身材意义和限制。errors 至少两个具体错误-纠正对。advanced 说明具体适合与不适合的进阶技术与停止标准。caution 是这个动作容易给哪些关节带来额外负担，避免把所有动作标满，准确体现个体差异和支撑、握法、动作角度的影响。alternatives 2~6 个必须存在且尽量同主肌，有一个器械被占时可用的不同器材选择，考虑不适时降负荷/调整握法的选择。adaptation 明确为什么怎么换，严禁许诺治疗。若以一节10个为量级，不得压缩成少量泛化模板。内容需原创、中文自然专业、含必要英文。所有设备和动作 ID 按 registry.ts，不得新增。可以丰富名称但不可改变定义。
 3. 器械需写准品牌类别而非虚构型号。注明配重片、凸轮、连杆个体差异。至少写面对长肢与短肢使用者的具体适配，改装必须安全（只用厂家允许的固定件；不建议改配重插销、破坏限位、堆叠松散垫块）。其他专业数据同样要求可执行和克制。
 4. 使用 web 工具验证复杂、生僻或健康类断言，仅参考原始论文、学术团体或官方资料并原创归纳，勿抄网页文案。若 schema 有 source 字段须保存可靠 HTTPS 来源。其他工作包以 `export const references: string[] = [...]` 在同文件末列出实际用于该模块的 1-6 个来源原始链接，主控聚合引用。避免二手营销、绝对化、部位孤立神话、医疗诊断、药物或危险水盐策略。公共网站仅面向成年人。严禁全局写操作。
