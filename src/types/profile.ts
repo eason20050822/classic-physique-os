@@ -114,7 +114,20 @@ export const views = ['正面', '侧面', '背面', '真空腹'] as const
 export const PhotoSchema = z
   .string()
   .max(1600000)
-  .regex(/^(?:demo-[1-4]-[1-4]|data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+=*)$/)
+  .regex(/^(?:demo-[1-4]-[1-4]|data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2})$/)
+  .refine((src) => {
+    if (src.startsWith('demo-')) return true
+    const start = src.indexOf(',') + 1
+    if (!start || (src.length - start) % 4 || src.length - start < 24) return false
+    try {
+      const head = atob(src.slice(start, start + 16))
+      if (src.startsWith('data:image/jpeg;')) return head.startsWith('\xff\xd8\xff')
+      if (src.startsWith('data:image/png;')) return head.startsWith('\x89PNG\r\n\x1a\n')
+      return head.startsWith('RIFF') && head.slice(8) === 'WEBP'
+    } catch {
+      return false
+    }
+  }, '照片格式与内容不一致')
 export const CheckInSchema = z.strictObject({
   photos: z.partialRecord(z.enum(views), PhotoSchema),
   fullness: grade,
@@ -166,6 +179,8 @@ export const DaySchema = z
     phase: z.enum(phases).optional(),
   })
   .superRefine((d, c) => {
+    if (d.meals.length && d.macros)
+      c.addIssue({ code: 'custom', message: '同一天不能同时使用实吃明细与全天汇总' })
     for (const entries of [d.sets, d.meals, d.menu ?? []])
       if (new Set(entries.map((x) => x.id)).size !== entries.length)
         c.addIssue({ code: 'custom', message: '同日记录编号重复' })

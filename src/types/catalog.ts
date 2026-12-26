@@ -133,11 +133,18 @@ export const PlanItemSchema = z
   })
   .refine((v) => v.minReps <= v.maxReps, '次数范围倒置')
 export type PlanItem = z.infer<typeof PlanItemSchema>
-export const SessionSchema = z.strictObject({
-  name: label,
-  type: z.enum(dayTypes),
-  items: z.array(PlanItemSchema).max(25),
-})
+export const SessionSchema = z
+  .strictObject({
+    name: label,
+    type: z.enum(dayTypes),
+    items: z.array(PlanItemSchema).max(25),
+  })
+  .superRefine((session, c) => {
+    if ((session.type === '休息') !== (session.items.length === 0))
+      c.addIssue({ code: 'custom', message: '休息日须留空，训练日需有动作' })
+    if (new Set(session.items.map((item) => item.exerciseId)).size !== session.items.length)
+      c.addIssue({ code: 'custom', message: '同一训练日内动作重复' })
+  })
 export type Session = z.infer<typeof SessionSchema>
 export const ProgramSchema = z.strictObject({
   id,

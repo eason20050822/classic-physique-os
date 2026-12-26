@@ -2,7 +2,15 @@ import { createClient } from '@supabase/supabase-js'
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
 import type { Profile } from '@/types'
-import { flushStorage, getPrivate, getState, privateChanges, replacePrivate, validProfile } from './index'
+import {
+  checkCurrent,
+  flushStorage,
+  getPrivate,
+  getState,
+  privateChanges,
+  replacePrivate,
+  validProfile,
+} from './index'
 import { cloudPayload, withDevicePhotos } from './photos'
 import { namespace, pref, remember } from './persistence'
 
@@ -189,6 +197,7 @@ export async function syncNow(choice?: 'upload' | 'download') {
   try {
     set({ busy: true, status: 'syncing', message: '正在核对版本' })
     if (!(await flushStorage())) throw new Error('未能保存到本地，已暂停同步')
+    checkCurrent('private')
     if (ticket !== generation) return
     const { data, error } = await client
       .from('forma_profiles')
@@ -198,6 +207,7 @@ export async function syncNow(choice?: 'upload' | 'download') {
     if (ticket !== generation) return
     if (error) throw error
     let revision = Number(data?.revision ?? 0)
+    checkCurrent('private')
     if (!choice && revision !== cloud.revision && (dirty || revision < cloud.revision)) return conflict()
     if (choice === 'upload' || (!choice && dirty)) {
       if (!local) throw new Error('请先新建个人档案')
@@ -227,6 +237,7 @@ export async function syncNow(choice?: 'upload' | 'download') {
       if (ticket !== generation) return
       revision = Number(row.revision)
     }
+    checkCurrent('private')
     dirty = getPrivate() !== known
     remember('bound', owner)
     remember(mark(), String(revision))

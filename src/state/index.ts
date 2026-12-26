@@ -18,6 +18,11 @@ let personal: Profile | undefined
 let original: Profile
 let pending = Promise.resolve(true)
 const unsaved = new Set<Mode>()
+const stale = new Set<Mode>()
+export function checkCurrent(mode: Mode) {
+  if (stale.has(mode))
+    throw new Error('另一标签已更新' + (mode === 'demo' ? '体验' : '个人') + '档案。先刷新，再继续编辑。')
+}
 function markDirty() {
   const owner = pref('bound')
   if (owner && pref('reconnect') === 'yes') remember('linked.' + owner + '.dirty', '1')
@@ -109,6 +114,10 @@ function savedDate() {
   return d && isoDate.safeParse(d).success ? d : demoDate
 }
 export function setMode(mode: Mode) {
+  if (stale.has(mode)) {
+    notify('请先刷新，避免丢失另一标签中的新记录。', 'gold')
+    return
+  }
   if (mode === 'private' && !personal) {
     openOnboarding()
     return
@@ -118,6 +127,7 @@ export function setMode(mode: Mode) {
   setActive(mode, mode === 'private' ? personal! : example, d)
 }
 export function replacePrivate(profile: Profile, source: 'local' | 'cloud' = 'local', activate = true) {
+  checkCurrent('private')
   const p = validProfile(profile, state.lib)
   personal = p
   if (source === 'local') markDirty()
@@ -129,6 +139,10 @@ export function replacePrivate(profile: Profile, source: 'local' | 'cloud' = 'lo
   return stored
 }
 export async function clearPrivate() {
+  if (stale.size) {
+    notify('另一标签更新了档案，请刷新后再清理。', 'gold')
+    return false
+  }
   if (pref('url')) await (await import('./cloud')).disconnect()
   const success = await persist('private')
   if (success) {
@@ -138,6 +152,10 @@ export async function clearPrivate() {
   return success
 }
 export function resetDemo() {
+  if (stale.has('demo')) {
+    notify('另一标签更新了体验档案，请刷新后再还原。', 'gold')
+    return Promise.resolve(false)
+  }
   example = structuredClone(original)
   remember('demoDate', demoDate)
   if (state.mode === 'demo') setActive('demo', example, demoDate)
@@ -145,7 +163,7 @@ export function resetDemo() {
 }
 export function editProfile(update: (draft: Profile) => void) {
   try {
-    if (state.storageError.startsWith('另一标签')) throw new Error('请先刷新以读取其他标签的修改')
+    checkCurrent(state.mode)
     const draft = structuredClone(state.profile)
     update(draft)
     const profile = validProfile(draft, state.lib)
@@ -207,6 +225,7 @@ export function setPhase(phase: Phase) {
   return editProfile((p) => applyPhase(p, state.date, phase))
 }
 export async function initialize(lib: Library, demo: Profile) {
+  stale.clear()
   original = validProfile(demo, lib)
   let storageError = ''
   example = original
@@ -241,7 +260,11 @@ export async function initialize(lib: Library, demo: Profile) {
     window.scrollTo({ top: 0, behavior: 'instant' })
   })
   window.addEventListener('storage', (e) => {
-    if (e.key === storageKey(state.mode))
-      publish({ storageError: '另一标签更新了当前档案。请刷新以读取最新版，再继续编辑。' })
+    for (const mode of ['demo', 'private'] as const) {
+      if (e.key !== null && e.key !== storageKey(mode)) continue
+      stale.add(mode)
+      const name = stale.size > 1 ? '两个' : mode === state.mode ? '当前' : mode === 'demo' ? '体验' : '个人'
+      publish({ storageError: '另一标签更新了' + name + '档案。请刷新以读取最新版，再继续编辑。' })
+    }
   })
 }

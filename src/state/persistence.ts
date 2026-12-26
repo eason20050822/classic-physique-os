@@ -1,5 +1,6 @@
 import { BackupSchema, ProfileSchema } from '@/types'
 import type { Library, Mode, Profile } from '@/types'
+import { sessionFor } from '@/lib/training'
 export const namespace =
   'forma.' + (typeof location === 'undefined' ? '/' : location.pathname.replace(/index\.html$/, '')) + '.'
 export const storageKey = (mode: Mode) => namespace + 'v1.' + mode
@@ -52,6 +53,7 @@ export function validProfile(input: unknown, lib: Library) {
   for (const plan of p.programs) for (const d of plan.days) for (const item of d.items) check(item.exerciseId)
   for (const key of Object.keys(p.equipmentNotes ?? {}))
     if (!Object.hasOwn(lib.machine, key)) throw new Error('找不到器械 ' + key)
+  p.favorites = [...new Set(p.favorites)]
   for (const fav of p.favorites)
     if (
       !Object.hasOwn(lib.exercise, fav) &&
@@ -60,7 +62,8 @@ export function validProfile(input: unknown, lib: Library) {
     )
       throw new Error('无效收藏 ' + fav)
   for (const d of p.days) {
-    const target = programs.find((item) => item.id === (d.programId ?? p.person.programId))
+    const scheduled = p.schedule?.findLast((block) => block.date <= d.date)?.programId
+    const target = programs.find((item) => item.id === (d.programId ?? scheduled ?? p.person.programId))
     if (d.sessionIndex !== undefined && target && d.sessionIndex >= target.days.length)
       throw new Error('计划日索引越界 ' + d.date)
     if (d.programId && !plans.has(d.programId)) throw new Error('找不到日期对应的训练计划 ' + d.date)
@@ -68,6 +71,13 @@ export function validProfile(input: unknown, lib: Library) {
     for (const [from, to] of Object.entries(d.substitutions ?? {})) {
       check(from)
       check(to)
+    }
+    if (d.substitutions && Object.keys(d.substitutions).length) {
+      const { plan, sessionIndex } = sessionFor(p, d.date, lib)
+      const ids = plan.days[sessionIndex].items.map((item) => item.exerciseId)
+      const chosen = ids.map((id) => d.substitutions?.[id] ?? id)
+      if (Object.keys(d.substitutions).some((id) => !ids.includes(id)) || new Set(chosen).size !== ids.length)
+        throw new Error('替换动作与当天计划冲突 ' + d.date)
     }
     for (const entry of [...d.meals, ...(d.menu ?? [])])
       if (!Object.hasOwn(lib.food, entry.foodId)) throw new Error('找不到食材 ' + entry.foodId)
