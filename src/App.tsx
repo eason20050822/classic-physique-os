@@ -5,20 +5,32 @@ import type { ComponentType, ReactNode } from 'react'
 import { AlertCircle, CheckCircle2, RefreshCw, Download, X } from 'lucide-react'
 import { Button, GlossLayer } from '@/ui'
 import { useApp, exportBackup } from '@/state'
-import { routes } from '@/types'
-import type { Tone } from '@/types'
+import type { Route, Tone } from '@/types'
 import { Header, Side, Bottom, More, Profiles, nav } from './shell/navigation'
 import DatePicker from './shell/DatePicker'
 import QuickLog from './shell/QuickLog'
 import Search from './shell/Search'
+import Unreadable from './shell/Unreadable'
 import './shell/frame.css'
 
 const Onboarding = lazy(() => import('./shell/Onboarding'))
 const Chat = lazy(() => import('./shell/Chat'))
-const views = import.meta.glob<{ default: ComponentType }>('./features/*/index.tsx')
-const pages = Object.fromEntries(
-  routes.map((r) => [r, lazy(() => views['./features/' + r + '/index.tsx']())]),
-)
+const pages: Record<Route, ComponentType> = {
+  dashboard: lazy(() => import('./features/dashboard')),
+  physique: lazy(() => import('./features/physique')),
+  checkin: lazy(() => import('./features/checkin')),
+  workout: lazy(() => import('./features/workout')),
+  programs: lazy(() => import('./features/programs')),
+  nutrition: lazy(() => import('./features/nutrition')),
+  peak: lazy(() => import('./features/peak')),
+  recovery: lazy(() => import('./features/recovery')),
+  health: lazy(() => import('./features/health')),
+  coach: lazy(() => import('./features/coach')),
+  exercises: lazy(() => import('./features/exercises')),
+  equipment: lazy(() => import('./features/equipment')),
+  settings: lazy(() => import('./features/settings')),
+  sources: lazy(() => import('./features/sources')),
+}
 type Sheet = 'quick' | 'search' | 'onboard' | 'profile' | 'calendar' | 'chat' | 'more' | undefined
 type Message = { message: string; tone: Tone }
 function Toast() {
@@ -156,6 +168,7 @@ function Page() {
   const Current = pages[route]
   return (
     <main id="main-content" tabIndex={-1}>
+      <Unreadable />
       {storageError && <Recovery warning={storageError} />}
       <Guard key={route + date + mode}>
         <Suspense fallback={<Busy />}>

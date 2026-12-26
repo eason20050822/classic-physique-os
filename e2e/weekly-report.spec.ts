@@ -1,0 +1,80 @@
+import { test, expect, visit, ready, noOverflow, onPhone } from './fixture'
+
+test('weekly report compares two seven-day periods, saves ticks and exports a readable local file', async ({
+  page,
+}) => {
+  await visit(page, 'coach')
+  const main = page.getByRole('main')
+  const click = (name: string) => main.getByRole('button', { name, exact: true }).click()
+  await expect(main.getByRole('img', { name: /当日战备指数90/ })).toBeVisible()
+  await expect(main).toContainText('88.63')
+  await expect(main).toContainText('5/6')
+  const trend = main.getByRole('slider', { name: /晨重趋势/ })
+  await expect(trend).toHaveAttribute('aria-valuemax', '14')
+  await trend.press('ArrowLeft')
+  await expect(trend).toHaveAttribute('aria-valuenow', '13')
+  await click('7 天对比')
+  await expect(trend).toHaveAttribute('aria-valuemax', '7')
+  await main.getByRole('button', { name: '饮食，前 7 天已记录 7 天，近 7 天已记录 6 天' }).click()
+  await expect(main.getByRole('slider', { name: /饮食趋势/ })).toBeVisible()
+  await click('行动清单')
+  const item = main.locator('#coach-actions button[aria-pressed]').first()
+  await expect(item).toHaveAttribute('aria-pressed', 'false')
+  await item.click()
+  await page.reload()
+  await ready(page)
+  await expect(item).toHaveAttribute('aria-pressed', 'true')
+  const file = page.waitForEvent('download')
+  await click('下载文本周报')
+  const download = await file
+  expect(download.suggestedFilename()).toContain('2026-10-21')
+  const content: Buffer[] = []
+  for await (const chunk of await download.createReadStream()) content.push(Buffer.from(chunk))
+  const text = Buffer.concat(content).toString('utf8')
+  expect(text).toContain('2026-10-15 至 2026-10-21')
+  expect(text).toContain('2026-10-08 至 2026-10-14')
+  expect(text).toContain('5/6 个完整日')
+  expect(text).toContain('另有 1 天未记完')
+  expect(text).toContain('[x]')
+  expect(text).not.toMatch(/NaN|undefined|data:image|2026-10-22/)
+  await click('AI 对话')
+  await expect(page.getByRole('dialog')).toContainText('中转地址')
+  await page.keyboard.press('Escape')
+  await click('查看计算依据')
+  await expect(page).toHaveURL(/#\/sources\/methods$/)
+  await expect(main.getByRole('button', { name: '计算依据', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await noOverflow(page)
+})
+
+test.describe('weekly actions on touch', () => {
+  test.use(onPhone)
+  test('report replacements apply to a single replay day and urgent warnings override them', async ({
+    page,
+  }) => {
+    await visit(page, 'coach')
+    const main = page.getByRole('main')
+    const button = (name: string) => main.getByRole('button', { name, exact: true })
+    const calendar = page.getByRole('button', { name: /选择日期/ })
+    const modal = page.getByRole('dialog')
+    await calendar.click()
+    await modal.getByRole('button', { name: '上个月' }).click()
+    await modal.getByRole('button', { name: /^2026-09-16/ }).click()
+    await button('一键替换 4 个动作').click()
+    await expect(main).toContainText('已记录的组保持不变')
+    await noOverflow(page)
+    await calendar.click()
+    await modal.getByRole('button', { name: '平台期', exact: true }).click()
+    await expect(main).not.toContainText('已记录的组保持不变')
+    await expect(main).toContainText(/体重趋稳|维持现在的步数|多走 800 步|营养师确认|核对份量|连续记满一周/)
+    await page.getByRole('button', { name: '快速记录' }).click()
+    await modal.getByLabel(/昨晚睡眠/).fill('3')
+    await modal.getByRole('button', { name: '保存记录' }).click()
+    await expect(main.getByRole('alert').first()).toContainText(/暂停|停练/)
+    await expect(main.getByRole('button', { name: /一键替换/ })).toHaveCount(0)
+    await expect(main).not.toContainText('多走 800 步')
+    await noOverflow(page)
+  })
+})

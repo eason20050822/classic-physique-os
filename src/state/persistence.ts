@@ -119,12 +119,23 @@ export function remember(key: string, value: string) {
     return false
   }
 }
-export async function readLocal(mode: Mode, lib: Library) {
+async function readRaw(mode: Mode) {
   const entry = localStorage.getItem(storageKey(mode))
-  if (!entry) return
-  const data = entry.startsWith(prefix) ? await archive<string>(entry, 'get') : entry
-  if (!data) throw new Error('离线照片档案不可读')
-  return validProfile(JSON.parse(data), lib)
+  if (entry === null) return
+  if (!entry.startsWith(prefix)) return entry
+  if (!entry.startsWith(prefix + mode + '-')) throw new Error('本地档案位置异常')
+  const data = await archive<string>(entry, 'get')
+  if (typeof data !== 'string') throw new Error('离线照片档案不可读')
+  return data
+}
+export async function readLocal(mode: Mode, lib: Library) {
+  const data = await readRaw(mode)
+  return data === undefined ? undefined : validProfile(JSON.parse(data), lib)
+}
+export async function exportOriginal(mode: Mode) {
+  const data = await readRaw(mode)
+  if (data === undefined) throw new Error('未找到档案')
+  saveJSON(data, 'original-' + mode)
 }
 export async function saveLocal(mode: Mode, profile?: Profile) {
   const key = storageKey(mode),
@@ -145,7 +156,7 @@ export async function saveLocal(mode: Mode, profile?: Profile) {
       }
     }
   }
-  if (prior?.startsWith(prefix)) {
+  if (prior?.startsWith(prefix + mode + '-')) {
     try {
       await archive(prior, 'delete')
     } catch (e) {
@@ -155,10 +166,18 @@ export async function saveLocal(mode: Mode, profile?: Profile) {
   }
 }
 export function exportBackup(profile: Profile, mode: Mode) {
+  saveJSON(backupJSON(profile, mode), mode)
+}
+function saveJSON(content: string, label: string) {
   const a = document.createElement('a')
-  const url = URL.createObjectURL(new Blob([backupJSON(profile, mode)], { type: 'application/json' }))
+  const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }))
   a.href = url
-  a.download = 'FORMA-' + mode + '-' + new Date().toISOString().slice(0, 10) + '.json'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 30000)
+  a.download = 'FORMA-' + label + '-' + new Date().toISOString().slice(0, 10) + '.json'
+  document.body.append(a)
+  try {
+    a.click()
+  } finally {
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
 }

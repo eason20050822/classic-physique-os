@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import './ui/base.css'
 import App from './App'
 import { lib, demo } from '@/data'
-import { initialize, notify } from '@/state'
+import { initialize, notify, blockedProfiles } from '@/state'
 import { pref } from '@/state/persistence'
 import { setupInstall } from './shell/install'
 import { prepareOffline } from './shell/offline'
@@ -12,7 +12,7 @@ async function boot() {
   setupInstall()
   await initialize(lib, demo)
   root.render(<App />)
-  if (pref('reconnect') === 'yes') {
+  if (pref('reconnect') === 'yes' && !blockedProfiles().includes('private')) {
     void import('./state/cloud')
       .then((m) => m.restoreCloud())
       .catch(() => notify('云同步暂时不可用，可在设置里重试。', 'gold'))

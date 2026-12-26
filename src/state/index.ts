@@ -19,7 +19,10 @@ let original: Profile
 let pending = Promise.resolve(true)
 const unsaved = new Set<Mode>()
 const stale = new Set<Mode>()
+const unreadable = new Set<Mode>()
+export const blockedProfiles = () => Array.from(unreadable)
 export function checkCurrent(mode: Mode) {
+  if (unreadable.has(mode)) throw new Error('原始档案无法读取，已阻止覆盖。请先从页面顶部导出原始数据。')
   if (stale.has(mode))
     throw new Error('另一标签已更新' + (mode === 'demo' ? '体验' : '个人') + '档案。先刷新，再继续编辑。')
 }
@@ -48,6 +51,11 @@ export function notify(message: string, tone: Tone = 'green') {
   window.dispatchEvent(new CustomEvent('forma-toast', { detail: { message, tone } }))
 }
 export function openOnboarding() {
+  if (unreadable.has('private')) {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    notify('请先处理页面顶部的个人档案提醒。', 'red')
+    return
+  }
   window.dispatchEvent(new Event('forma-onboard'))
 }
 function routeFromLocation() {
@@ -151,7 +159,11 @@ export async function clearPrivate() {
   }
   return success
 }
-export function resetDemo() {
+export function resetDemo(confirmedUnreadable = false) {
+  if (unreadable.has('demo') && !confirmedUnreadable) {
+    notify('请先处理页面顶部的体验档案提醒。', 'red')
+    return Promise.resolve(false)
+  }
   if (stale.has('demo')) {
     notify('另一标签更新了体验档案，请刷新后再还原。', 'gold')
     return Promise.resolve(false)
@@ -224,21 +236,36 @@ export function applyPhase(p: Profile, date: string, phase: Phase) {
 export function setPhase(phase: Phase) {
   return editProfile((p) => applyPhase(p, state.date, phase))
 }
+export async function discardUnreadable(mode: Mode) {
+  if (!unreadable.has(mode) || stale.has(mode)) return false
+  const ok = mode === 'private' ? await clearPrivate() : await resetDemo(true)
+  if (ok) {
+    unreadable.delete(mode)
+    publish({})
+  }
+  return ok
+}
 export async function initialize(lib: Library, demo: Profile) {
   stale.clear()
+  unreadable.clear()
   original = validProfile(demo, lib)
   let storageError = ''
   example = original
-  try {
-    example = (await readLocal('demo', lib)) ?? original
-  } catch {
-    storageError = '体验档案无法读取，已临时使用初始数据。'
+  const read = async (mode: Mode) => {
+    try {
+      return await readLocal(mode, lib)
+    } catch {
+      // Quarantine only an actual saved record. Browsers with storage disabled
+      // must still allow a temporary session and an explicit JSON download.
+      try {
+        if (localStorage.getItem(storageKey(mode)) !== null) unreadable.add(mode)
+      } catch {
+        storageError = '浏览器存储不可用。记录可能只保留在本页，请及时导出。'
+      }
+    }
   }
-  try {
-    personal = await readLocal('private', lib)
-  } catch {
-    storageError = '个人档案读取失败，原始记录仍保留。请先备份浏览器数据。'
-  }
+  example = (await read('demo')) ?? original
+  personal = await read('private')
   const mode = pref('mode') === 'private' && personal ? 'private' : 'demo'
   const profile = mode === 'private' ? personal! : example
   const date = mode === 'demo' ? savedDate() : today()
