@@ -42,12 +42,11 @@ export default defineConfig({
   test: { include: ['tests/**/*.test.ts'] },
   build: {
     modulePreload: {
-      // Dynamic routes can import shared code from the entry, which is already
-      // executing. Do not ask WebKit to preload the entry a second time.
+      // Keep initial HTML module hints. On later route changes WebKit can fetch
+      // shared, already-evaluated modules again when a preload link is injected.
+      // Native import() resolves JavaScript. Vite must still load the route CSS.
       resolveDependencies: (_url, dependencies, { hostType }) =>
-        hostType === 'js'
-          ? dependencies.filter((path) => !/^assets\/forma-[^/]+\.js$/.test(path))
-          : dependencies,
+        hostType === 'js' ? dependencies.filter((path) => !path.endsWith('.js')) : dependencies,
     },
     rollupOptions: {
       output: {

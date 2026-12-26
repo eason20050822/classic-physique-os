@@ -892,5 +892,5 @@ export default foods
 export const references: string[] = [
   'https://fdc.nal.usda.gov/download-datasets/',
   'https://foodbuyingguide.fns.usda.gov/files/Reports/USDA_FBG_Section2_Vegetables_YieldTable.pdf',
-  'https://www.mext.go.jp/content/20230428-mxt_kagsei-mext_00001_011.pdf#page=39',
+  'https://www.mext.go.jp/content/20260327-mxt_kagsei-mext-000029402_0001.pdf#page=36',
 ]
