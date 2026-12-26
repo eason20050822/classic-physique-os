@@ -1,0 +1,270 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.55fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.picker > :global(.meter) {
+  margin-top: 8px;
+}
+.season {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.options {
+  display: grid;
+  gap: 7px;
+  margin-block: 20px 15px;
+}
+.options button {
+  border: 1px solid transparent;
+  background: var(--surface);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  text-align: left;
+  color: var(--muted);
+}
+.options button:hover {
+  border-color: #5f5340;
+}
+.options button[aria-pressed='true'] {
+  background: #30291f;
+  color: var(--gold-hi);
+  border-color: #77603f;
+}
+.index {
+  font-family: var(--display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1;
+  min-width: 26px;
+}
+.options button strong {
+  color: var(--text);
+  font-weight: 550;
+}
+.options button[aria-pressed='true'] strong {
+  color: inherit;
+}
+.options button small {
+  display: block;
+  margin-top: 2px;
+}
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.lesson h3 + p {
+  margin-top: 6px;
+}
+.lesson p {
+  line-height: 1.75;
+  color: #d5d6db;
+}
+.safety {
+  border-radius: 12px;
+  background: #29241d;
+  padding: 12px;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+.safety svg {
+  margin-top: 4px;
+  color: var(--gold);
+}
+.safety p {
+  font-size: 0.9375rem;
+}
+.checkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.checkRow :global(.done-toggle) {
+  margin-left: -7px;
+  min-height: 44px;
+}
+.days {
+  display: grid;
+  gap: 14px;
+}
+.days ol {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 10px 5px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.days li {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  justify-items: center;
+}
+.days li > span {
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  width: min(32px, 100%);
+  height: 32px;
+  color: var(--muted);
+}
+.days .checked {
+  background: #1e392f;
+  color: var(--green);
+}
+.days li[aria-current='date'] span {
+  border-color: var(--gold);
+}
+.days li[aria-current='date'] small {
+  color: var(--gold-hi);
+}
+.days small {
+  white-space: nowrap;
+}
+.timeGroup + .timeGroup {
+  margin-top: 21px;
+}
+.timeGroup h3 {
+  font-size: 0.875rem;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.task + .task {
+  border-top: 1px solid var(--line);
+}
+.taskHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 51px;
+}
+.taskHead :global(.done-toggle) {
+  flex: 1;
+  min-height: 46px;
+  margin-left: -7px;
+}
+.taskLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 1px 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.taskLabel small {
+  white-space: nowrap;
+}
+.taskHead :global(.done-toggle[aria-pressed='true']) {
+  color: var(--green);
+}
+.taskHead button[aria-expanded] {
+  border-radius: 10px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-height: 44px;
+}
+.taskHead button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.taskHead button[aria-expanded]:hover {
+  color: var(--gold);
+  background: var(--surface);
+}
+.blocked {
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.detail {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: #c9cbd1;
+  padding: 0 12px 14px 35px;
+}
+@media (max-width: 1140px) {
+  .layout {
+    grid-template-columns: minmax(0, 0.97fr) minmax(0, 1.43fr);
+  }
+  .options button {
+    gap: 6px;
+    padding: 10px;
+  }
+  .options button strong {
+    font-size: 0.9375rem;
+  }
+}
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-block: 14px 10px;
+  }
+  .options button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 9px;
+    border-radius: 10px;
+  }
+  .options button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .options button > svg,
+  .options button > :global(.flag) {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+  }
+  .options :global(.flag) {
+    padding: 2px 6px;
+  }
+  .index {
+    font-size: 1.375rem;
+  }
+  .lesson {
+    gap: 14px;
+  }
+  .days ol {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .days li small {
+    font-family: var(--display);
+    font-size: 0.875rem;
+  }
+  .detail {
+    padding-right: 0;
+  }
+}
+@media (max-width: 350px) {
+  .options button strong {
+    font-size: 0.875rem;
+  }
+  .detail {
+    padding-left: 4px;
+  }
+}

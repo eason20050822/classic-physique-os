@@ -531,6 +531,45 @@ function stageLog(day: Day, lib: Library, offset: number, usualSets: number): Re
   }
 }
 
+// Checkmarks are dated events. A rehearsal is not automatically a completed drill,
+// and a later visit to the calendar must never mark a future stage task as done.
+const breathSessions = [
+  67, 68, 69, 71, 72, 74, 75, 77, 78, 80, 81, 82, 84, 85, 88, 89, 92, 94, 97, 98, 100, 102, 105, 106,
+]
+const preparation: Record<number, string[]> = {
+  12: ['stage-rules', 'stage-schedule'],
+  60: ['stage-posing-order'],
+  82: ['stage-posing-order', 'stage-music'],
+  91: ['stage-trunks'],
+  97: ['stage-skin-test'],
+  102: ['stage-posing-order'],
+  108: ['stage-bag', 'stage-provisions'],
+  110: ['stage-check-in', 'stage-number'],
+  111: [
+    'stage-tan-protection',
+    'stage-tan-finish',
+    'stage-backstage',
+    'stage-hydration',
+    'stage-readiness',
+    'stage-warm-up',
+    'stage-pump',
+    'stage-lineup',
+    'stage-callout',
+    'stage-between-rounds',
+    'stage-recovery',
+    'stage-cleanup',
+  ],
+}
+function rehearsal(i: number, lib: Library) {
+  const completed = [...(preparation[i] ?? [])]
+  const index = breathSessions.indexOf(i)
+  if (index >= 0) completed.push(lib.drills[Math.min(Math.floor(index / 3), lib.drills.length - 1)].id)
+  if ([60, 67, 74, 82, 88, 94, 102].includes(i)) completed.push(...lib.poses.map((pose) => 'pose-' + pose.id))
+  else if (i === 106) completed.push('pose-side-chest')
+  else if (i >= 21 && i < 104 && i % 7 === 3 && i !== 87)
+    completed.push('pose-' + lib.poses[Math.floor(i / 7) % lib.poses.length].id)
+  return completed
+}
 export default function buildDemo(lib: Library): Profile {
   const profile: Profile = {
     version: 1,
@@ -595,6 +634,8 @@ export default function buildDemo(lib: Library): Profile {
     if (photo) day.checkIn = photo
     if (health) day.health = health
     if (journal[i]) day.notes = journal[i]
+    const practice = rehearsal(i, lib)
+    if (practice.length) day.completed = practice
   }
   return profile
 }

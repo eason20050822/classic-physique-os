@@ -3,7 +3,7 @@ import { demo, lib } from '../src/data'
 import { demoDate } from '../src/data/registry'
 import { seasonTimeline } from '../src/data/season-plan'
 import { assess } from '../src/lib/brain'
-import { intakeFor } from '../src/lib/diet'
+import { intakeFor, mealInProgress } from '../src/lib/diet'
 import { addDays, fmt, mean, windowDays } from '../src/lib/time'
 import { isWork, weeklyLoads } from '../src/lib/training'
 import { loadGuide } from '../src/data/load-guides'
@@ -13,14 +13,14 @@ const report = [
   '',
   '所有记录均为虚构的成年人模拟数据，日期仅用于回放。周均重采用这一自然周的已录入晨重。有效组按主肌计算，扣除热身与 RIR 大于 4 的组。摄入按已吃食材或整日汇总换算。默认打开 ' +
     demoDate +
-    '，当天餐单与训练处于进行中，周内统计会受未完成日影响。以下整季概览可见未来日期，网页当日诊断始终只读所选日期及以前的记录。',
+    '，当天餐单与训练处于进行中，平均摄入不计未完成日。以下整季概览可见未来日期，网页当日诊断始终只读所选日期及以前的记录。',
   '',
   '| 周次 | 日期 | 计划重点 | 均重 kg | 平均睡眠 h | 平均摄入 kcal | 有效组 | 形体记录 |',
   '| --- | --- | --- | ---: | ---: | ---: | ---: | --- |',
 ]
 for (const w of seasonTimeline(demo)) {
   const days = windowDays(demo, w.end, 7)
-  const calories = mean(days.map((d) => intakeFor(d, lib)?.kcal))
+  const calories = mean(days.filter((d) => !mealInProgress(d, w.end)).map((d) => intakeFor(d, lib)?.kcal))
   report.push(
     [
       '',
@@ -39,7 +39,19 @@ for (const w of seasonTimeline(demo)) {
   )
 }
 const b = assess(demo, demoDate, lib)
+const checked = demo.days.flatMap((day) => day.completed ?? [])
+const count = (prefix: string) => checked.filter((key) => key.startsWith(prefix)).length
 report.push(
+  '',
+  '整季练习记录包括真空腹 ' +
+    count('vacuum-') +
+    ' 天、单式排练 ' +
+    count('pose-') +
+    ' 次和舞台确认 ' +
+    count('stage-') +
+    ' 次。排练记录按日期保存，重复排练各自计次。赛季清单按任务去重，共 ' +
+    lib.stageTasks.length +
+    ' 项。',
   '',
   '## 默认回放日',
   '',

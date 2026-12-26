@@ -275,6 +275,18 @@ for (const [i, d] of profile.days.entries()) {
   assert(JSON.stringify(b).match(/\bNaN\b|Infinity/) == null, '教练分析含非数值 ' + d.date)
 }
 assert(sessions >= 60 && sets >= 500 && photos >= 16 && health >= 3 && peak >= 8, '模拟赛季密度检查失败')
+const rehearsals = profile.days.flatMap((day) => day.completed ?? [])
+const checklist = [
+  ...lib.drills.map((d) => d.id),
+  ...lib.poses.map((p) => 'pose-' + p.id),
+  ...lib.stageTasks.map((t) => t.id),
+]
+assert.deepEqual(new Set(rehearsals), new Set(checklist), '模拟排练缺项或出现无效清单编号')
+for (const day of profile.days) {
+  const items = day.completed ?? []
+  assert.equal(new Set(items).size, items.length, '同一天重复排练打卡')
+  assert(items.filter((id) => id.startsWith('vacuum-')).length <= 1, '每天至多一个真空腹阶段')
+}
 const reproduced = parseBackup(backupJSON(profile, 'demo'), lib)
 assert.equal(JSON.stringify(reproduced), JSON.stringify(profile), 'JSON 往返不一致')
 const sources = new Set([
@@ -315,6 +327,9 @@ console.table({
   对比视角: photos,
   健康记录: health,
   巅峰记录: peak,
+  真空腹练习日: rehearsals.filter((r) => r.startsWith('vacuum-')).length,
+  单式排练: rehearsals.filter((r) => r.startsWith('pose-')).length,
+  舞台确认: rehearsals.filter((r) => r.startsWith('stage-')).length,
 })
 console.log(
   '起始画面',

@@ -1,0 +1,144 @@
+.peak {
+  min-width: 0;
+}
+.bar {
+  display: flex;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.bar :global(.segments) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.bar :global(.segments) button {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font-size: 0.9375rem;
+}
+.bar :global(.segments) button[aria-pressed='true'] {
+  color: var(--gold-hi);
+  background: #393125;
+}
+.calendar {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 8px;
+  padding-inline: 6px;
+  font-size: 0.875rem;
+}
+.calendar svg:first-child,
+.calendar:hover {
+  color: var(--gold);
+}
+.pause {
+  display: grid;
+  gap: 10px;
+}
+.pause h2 {
+  color: var(--red);
+}
+.peak :global(.science-body) p + p {
+  margin-top: 10px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 8px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.timer {
+  display: grid;
+  gap: 12px;
+  background: #101113;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 16px;
+  container-type: inline-size;
+}
+.timerRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.timerRow :global(.btn) {
+  min-height: 44px;
+}
+.timerRow h3 {
+  overflow-wrap: anywhere;
+}
+.clock {
+  min-width: 64px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--gold);
+}
+.clock strong {
+  font-size: 2.625rem;
+}
+@container (max-width: 320px) {
+  .timerRow {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .timerRow :global(.btn) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 1140px) {
+  .bar :global(.segments) button {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 760px) {
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .bar :global(.segments) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .bar :global(.segments) button {
+    min-height: 44px;
+    padding: 6px 2px;
+    font-size: 0.875rem;
+  }
+  .bar :global(.segments) svg {
+    display: none;
+  }
+  .calendar {
+    justify-self: start;
+    min-height: 40px;
+    margin-bottom: -8px;
+  }
+  .links a {
+    min-height: 42px;
+  }
+}
+@media (max-width: 350px) {
+  .bar :global(.segments) button {
+    font-size: 0.8125rem;
+  }
+}
